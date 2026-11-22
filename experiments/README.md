@@ -13,3 +13,6 @@ and archived attempt records in `<experiment>/records/`.
 | 20261031-e2e | 20261031 | 2026-10-31 end-to-end smoke run | 1 | 1 |  |  |  |
 | 20261031-systemv1_50 | 20261031 | Published results: `systemv1_50` |  |  | 53 | 7 | 56 |
 | 20261101-sysv1-campaign | 20261101 | Published results: `sysv1-campaign` |  |  | 275 | 19 | 267 |
+| 20261114-systemv1-500 | 20261114 | Published results: `systemv1-500` |  |  |  |  |  |
+| 20261115-systemv1-500 | 20261115 | Published results: `systemv1-500` |  |  | 60 |  |  |
+| 20261122-systemv1-500 | 20261122 | Published results: `systemv1-500` |  |  | 60 |  |  |

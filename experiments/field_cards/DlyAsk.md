@@ -1,6 +1,6 @@
 # Field card: `DlyAsk`
 
-_updated 2026-11-15 23:53:39_
+_updated 2026-11-22 17:49:00_
 
 - in current panel vocabulary: **no (raw data-contract field, historical records only)**
 
@@ -8,7 +8,7 @@ _updated 2026-11-15 23:53:39_
 
 _no Agent-1 EDA evidence for this field (derived or not in raw data)_
 
-## Backtest evidence (15)
+## Backtest evidence (28)
 
 | run_id | round | hypothesis | expression | decision | is_sharpe | is_turnover | is_rank_ic | oos_sharpe | holdout_sharpe | subuniverse_sharpe |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -23,6 +23,19 @@ _no Agent-1 EDA evidence for this field (derived or not in raw data)_
 | s500-c3-r005 | 2 | Widening relative quoted bid-ask spread on the index proxy signals elevated risk-bearing cost and precedes higher subsequent index return | safe_div(ts_mean(safe_div(DlyAsk, close), 20), ts_mean(safe_div(DlyBid, close), 120)) | - | - | - | - | - | - | - |
 | s500-c4-r010 | 0 | 流动性压力（报价价差相对自身基线走宽）后短期收益补偿更高 | ts_zscore(safe_div(DlyAsk, DlyBid), 63) | - | - | - | - | - | - | - |
 | s500-c4-r010 | 1 | 流动性压力（报价价差相对自身基线走宽）后短期收益补偿更高 | ts_zscore(ts_mean(safe_div(DlyAsk, DlyBid), 20), 63) | - | - | - | - | - | - | - |
+| s500-c2-r001 | 3 | 报价价差扩张作为流动性紧张代理与短期未来收益 | -ts_zscore(safe_div(safe_div(DlyAsk, DlyBid), ts_mean(safe_div(DlyAsk, DlyBid), 60)), 60) | - | - | - | - | - | - | - |
+| s500-c2-r001 | 4 | 报价价差扩张作为流动性紧张代理与短期未来收益 | -ts_zscore(ts_mean(safe_div(DlyBid, DlyAsk), 5), 60) | - | - | - | - | - | - | - |
+| s500-c2-r001 | 5 | 报价价差扩张作为流动性紧张代理与短期未来收益 | -ts_zscore(safe_div(DlyBid, DlyAsk), 60) | - | - | - | - | - | - | - |
+| s500-c2-r003 | 1 | 市场级流动性压力：相对买卖价差相对其季度常态的扩大预示指数短期收益偏低 | 0 - ts_zscore(safe_div(DlyAsk, DlyBid), 63) | - | - | - | - | - | - | - |
+| s500-c3-r003 | 1 | Closing quote pressure in SPY as an unwind-timing signal | -1 * ts_mean(safe_div(close, DlyAsk) * safe_div(high, DlyBid) * safe_div(low, DlyBid), 5) | - | - | - | - | - | - | - |
+| s500-c3-r003 | 2 | Closing quote pressure in SPY as an unwind-timing signal | -1 * safe_div(close, DlyAsk) * safe_div(high, DlyBid) * safe_div(low, DlyBid) * ts_returns(high - low, 5) | - | - | - | - | - | - | - |
+| s500-c3-r003 | 3 | Closing quote pressure in SPY as an unwind-timing signal | -1 * ts_zscore(ts_mean(safe_div(close, DlyAsk) * safe_div(high, DlyBid) * safe_div(low, DlyBid), 5), 60) | - | - | - | - | - | - | - |
+| s500-c4-r002 | 0 | 相对买卖价差抬升预示指数未来一个月收益走弱（SPY流动性状态） | ts_mean(safe_div(DlyBid, DlyAsk), 20) | - | - | - | - | - | - | - |
+| s500-c4-r002 | 2 | 相对买卖价差抬升预示指数未来一个月收益走弱（SPY流动性状态） | -1 * ts_zscore(ts_mean(safe_div(DlyBid, DlyAsk), 20), 60) | - | - | - | - | - | - | - |
+| s500-c5-r001 | 1 | Compressed SPY bid-ask spread relative to its own recent norm precedes weaker index returns | -1 * safe_div(ts_zscore(safe_div(DlyAsk, close), 63), ts_zscore(safe_div(DlyBid, close), 63)) | - | - | - | - | - | - | - |
+| s500-c5-r001 | 2 | Compressed SPY bid-ask spread relative to its own recent norm precedes weaker index returns | -1 * ts_zscore(safe_div(DlyBid, DlyAsk) * safe_div(close, close), 63) | - | - | - | - | - | - | - |
+| s500-c6-r006 | 1 | 大盘报价价差扩张：流动性压力抬升预示短期风险资产回报偏低 | -1 * ts_zscore(ts_mean(safe_div(DlyAsk, close), 5), 60) * ts_delta(ts_mean(safe_div(DlyBid, close), 5), 5) | - | - | - | - | - | - | - |
+| s500-c6-r006 | 3 | 大盘报价价差扩张：流动性压力抬升预示短期风险资产回报偏低 | -1 * ts_zscore(ts_mean(safe_div(DlyAsk, close), 5), 60) * ts_zscore(ts_mean(safe_div(DlyBid, close), 5), 60) | - | - | - | - | - | - | - |
 | sysv1-h5 | 0 | Bid-ask spread widening as liquidity-stress predictor of index drawdowns | -1 * ts_zscore(safe_div(ts_mean(safe_div(ts_range(DlyAsk, 10), DlyBid), 10), ts_mean(safe_div(ts_range(DlyAsk, 120), DlyBid), 120)), 120) | - | - | - | - | - | - | - |
 | camp-c1-r001 | 0 | Relative quoted spread expansion versus its own norm as a liquidity-stress state signal | ts_zscore(ts_mean(safe_div(safe_div(DlyAsk, close), safe_div(DlyBid, close)), 20), 120) | - | - | - | - | - | - | - |
 | camp-c3-r003 | 0 | Elevated SPY quoted spread predicts weaker subsequent index returns | 0 - ts_zscore(ts_mean(ts_returns(safe_div(DlyBid, DlyAsk), 1), 5), 60) | - | - | - | - | - | - | - |

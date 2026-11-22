@@ -1,6 +1,6 @@
 # Field card: `DlyOrdDivAmt`
 
-_updated 2026-11-15 23:53:39_
+_updated 2026-11-22 17:49:00_
 
 - in current panel vocabulary: **no (raw data-contract field, historical records only)**
 
