@@ -323,6 +323,7 @@ def run_pipeline(
     max_expressions_per_idea: int = 1,
     rounds: int = 3,
     max_idea_rounds: int = 3,
+    debate: bool = True,
     pnl_mode: str = "additive",
     agent_modes: Optional[dict] = None,
     min_ideas: int = 2,
@@ -342,6 +343,7 @@ def run_pipeline(
 ) -> dict:
     from factorlab.agents.critic import CriticAgent
     from factorlab.agents.llm import build_client
+    from factorlab.debater import DebaterAgent
     from factorlab.backtest.grid import GridSearch
     from factorlab.config import BacktestSettings, GridConfig, LLMSettings
     from factorlab.data import load_processed
@@ -428,7 +430,12 @@ def run_pipeline(
     grid = GridSearch(
         panel_is, GridConfig(max_evals=max_evals), BacktestSettings(pnl_mode=pnl_mode), split=None
     )
-    critic = CriticAgent(build_client(LLMSettings.from_env()))
+    llm_client = build_client(LLMSettings.from_env())
+    critic = CriticAgent(llm_client)
+    debater = DebaterAgent(llm_client) if debate else None
+    say(
+        "debater: " + (f"enabled ({debater.mode})" if debater is not None else "disabled")
+    )
 
     agent3_runs: list[str] = []
     eval_path = evaluations_path(output_root)
@@ -497,7 +504,7 @@ def run_pipeline(
             candidate.setdefault("_family", idea.get("family"))
         new_records = evaluate_is_candidates(
             panel_is, candidates, ideas, seen, run_id, round_index, grid, critic,
-            max_rounds=max_rounds, verbose=verbose,
+            max_rounds=max_rounds, verbose=verbose, debater=debater,
         )
         annotate(new_records)
         records.extend(new_records)
@@ -645,6 +652,13 @@ def run_pipeline(
         "n_evaluated": sum(1 for r in records if r.get("status") == "evaluated"),
         "n_displayed": sum(1 for r in records if r.get("display")),
         "n_accepted": accepted,
+        "n_debated": sum(1 for r in records if r.get("debate")),
+        "debate_verdicts": {
+            verdict: sum(
+                1 for r in records if (r.get("debate") or {}).get("verdict") == verdict
+            )
+            for verdict in ("sound", "concerns", "reject", "unknown")
+        },
         "n_rounds_run": len(agent3_runs),
         "panel_is": list(panel_is.shape),
         "panel_full": list(panel_full.shape),
@@ -674,6 +688,7 @@ def run_pipeline(
                 "turnover_is": _fmt(metrics.get("turnover")),
                 "rank_ic_is": _fmt(metrics.get("rank_ic")),
                 "stability_flags": ", ".join(stability.get("flags") or []) or "-",
+                "debate": (record.get("debate") or {}).get("verdict") or "-",
                 "decision": record.get("decision") or "-",
                 "error": (record.get("error") or "")[:80],
             }
@@ -708,7 +723,8 @@ def run_pipeline(
         f"- agent1: `{agent1_dir}` (status {summary['agent1_status']})",
         f"- agent2: `{agent2_dir}` (status {summary['agent2_status']}, {summary['n_ideas']} ideas)",
         f"- agent3 runs: {len(agent3_runs)}; evaluated: {summary['n_evaluated']}; "
-        f"accepted: {summary['n_accepted']}; displayed: {summary['n_displayed']}",
+        f"accepted: {summary['n_accepted']}; displayed: {summary['n_displayed']}; "
+        f"debated: {summary['n_debated']} ({summary['debate_verdicts']})",
         "",
         "## Optimisation evidence (in-sample only; what the agents and reviewer see)",
         "",
@@ -756,6 +772,8 @@ def main(argv: Optional[list[str]] = None) -> None:
     )
     parser.add_argument("--pnl-mode", choices=("additive", "compound"), default="additive",
                         help="cumulative pnl convention (default: additive cumsum)")
+    parser.add_argument("--no-debate", dest="debate", action="store_false", default=True,
+                        help="skip the pre-evaluation debater challenge (economic/practical logic)")
     parser.add_argument("--incremental", dest="incremental", action="store_true", default=True,
                         help="resume an existing run and only evaluate new expressions (default)")
     parser.add_argument("--no-incremental", dest="incremental", action="store_false",
@@ -797,6 +815,7 @@ def main(argv: Optional[list[str]] = None) -> None:
         max_expressions_per_idea=args.max_expressions_per_idea,
         rounds=args.rounds,
         max_idea_rounds=args.max_idea_rounds,
+        debate=args.debate,
         pnl_mode=args.pnl_mode,
         incremental=args.incremental,
         force=args.force,

@@ -30,11 +30,21 @@ def write_feedback(memory_db: Path, records: list[dict], run_id: str, research_e
             is_metrics = ((record.get("is") or {}).get("metrics")) or {}
             stability = record.get("stability_is") or {}
             flags = ", ".join(stability.get("flags") or []) or "none"
+            debate = record.get("debate") or {}
+            debate_note = ""
+            if debate:
+                debate_note = (
+                    f" Debater ({debate.get('source')}): {debate.get('verdict')} - "
+                    f"economic: {str(debate.get('economic_objection') or 'none')[:300]} "
+                    f"logic: {str(debate.get('logic_objection') or 'none')[:300]} "
+                    f"questions: {'; '.join(debate.get('questions') or [])[:300]}"
+                )
             notes = (
                 f"Expression: {record.get('expression')}. "
                 f"Reviewer: {record.get('decision')} - {str(record.get('reasoning'))[:600]} "
-                f"Stability flags: {flags}. These are in-sample numbers only; revise to "
-                f"improve them and remove the flags. Do not assume any out-of-sample result."
+                f"Stability flags: {flags}.{debate_note} These are in-sample numbers only; "
+                f"revise to improve them, remove the flags and answer the debater's economic "
+                f"objections. Do not assume any out-of-sample result."
             )
             payload = {
                 # fields Agent 3's memory observation keeps in its prompt
@@ -90,6 +100,13 @@ def write_feedback(memory_db: Path, records: list[dict], run_id: str, research_e
                     "reasoning": record.get("reasoning"),
                     "suggested_changes": record.get("suggested_changes", []),
                 },
+                "debate": {
+                    "verdict": debate.get("verdict"),
+                    "economic_objection": debate.get("economic_objection"),
+                    "logic_objection": debate.get("logic_objection"),
+                    "questions": debate.get("questions"),
+                    "source": debate.get("source"),
+                } if debate else None,
             }
             # A revised expression can be re-evaluated in a later round with the
             # same expression id; the append-only store keys identity by

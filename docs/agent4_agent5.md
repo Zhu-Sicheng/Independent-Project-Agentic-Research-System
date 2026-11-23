@@ -2,7 +2,7 @@
 
 The collaborator provides the ideation/implementation agents (Agent 1 = EDA,
 Agent 2 = hypotheses, Agent 3 = expressions). Everything after the expression
-string is **ours** and lives in four small places instead of one large
+string is **ours** and lives in small, documented places instead of one large
 `xy_pipeline.py`:
 
 ```
@@ -10,6 +10,10 @@ Agent 1 (EDA)  ->  Agent 2 (ideas)  ->  Agent 3 (expressions)
                                             |
                        agent_adapter.py     |  field translation / agent import path
                                             v
+                                  factorlab/debater.py
+                                  pre-evaluation red team
+                                  (economic meaning + practical logic)
+                                            |
                  +--------------------------+---------------------------+
                  |                                                      |
            agent4/  (our evaluation)                            agent5/  (our feedback)
@@ -27,6 +31,7 @@ Agent 1 (EDA)  ->  Agent 2 (ideas)  ->  Agent 3 (expressions)
 | module | responsibility | key functions |
 |---|---|---|
 | `factorlab/agent_adapter.py` | translate collaborator field names (`Adj_Close`, `DlyClose`, ...) into panel fields; make `factorlab/agents` importable | `translate_expression`, `FIELD_MAP`, `ensure_agents_importable` |
+| `factorlab/debater.py` | pre-evaluation red team: challenges each expression on economic meaning and practical logic; LLM when configured, deterministic structural checks otherwise | `DebaterAgent`, `_offline_debate`, `debater_system` |
 | `factorlab/agent4/isolation.py` | the only panel the optimisation loop may see, and the reviewer protocol string | `split_is_panel`, `IS_END_DEFAULT`, `IS_PROTOCOL` |
 | `factorlab/agent4/evaluation.py` | validate an Agent-3 expression, run the IS grid search + IS stability battery, hand evidence to the reviewer | `evaluate_is_candidates`, `_canonical`, `_load_factor`, `_grid_settings`, `hypothesis_from_idea` |
 | `factorlab/agent4/labels.py` | `H<i>-F<j>` display labels from hypothesis order (`i`) and factor order inside it (`j`) | `display_labels`, `_slugify_title` |
@@ -48,9 +53,11 @@ imports and the maintenance tools keep working; new code should import from
    and the stability summary — never an OOS/holdout number.
 3. `agent4/display.py` is the **only** place that computes OOS/holdout. Its
    output (`record["display"]`) is presentation material and is never fed back.
-4. `agent5/feedback.py` payloads contain in-sample metrics, stability flags and
-   reviewer reasoning only; out-of-sample fields are excluded by construction
-   (and asserted in `tests/test_xy_pipeline.py`).
+4. `agent5/feedback.py` payloads contain in-sample metrics, stability flags,
+   reviewer reasoning and the debater objections only; out-of-sample fields are
+   excluded by construction (and asserted in `tests/test_xy_pipeline.py`).
+5. `factorlab/debater.py` sees the hypothesis and the expression -- never any
+   performance segment; it cannot leak OOS information into the idea loop.
 
 ## 3. PnL conventions
 

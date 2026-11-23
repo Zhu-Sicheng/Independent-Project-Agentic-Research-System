@@ -32,6 +32,7 @@ SUMMARY_COLUMNS = [
     "expression",
     "decision",
     "review_source",
+    "debate_verdict",
     "is_sharpe",
     "is_ann_return",
     "is_turnover",
@@ -85,6 +86,7 @@ def load_records(out_root: str | Path) -> tuple[list[dict], list[str]]:
                     "expression": record.get("expression") or record.get("expression_raw"),
                     "decision": record.get("decision"),
                     "review_source": record.get("review_source"),
+                    "debate_verdict": (record.get("debate") or {}).get("verdict"),
                     "is_sharpe": _metric(is_block, "sharpe"),
                     "is_ann_return": _metric(is_block, "ann_return"),
                     "is_turnover": _metric(is_block, "turnover"),
@@ -133,6 +135,7 @@ def _stats(frame: pd.DataFrame) -> dict:
     return {
         "n": int(len(frame)),
         "n_decision": frame["decision"].value_counts(dropna=False).to_dict(),
+        "n_debate": frame["debate_verdict"].value_counts(dropna=False).to_dict(),
         "is_median": float(is_sharpe.median()) if len(is_sharpe) else np.nan,
         "is_p90": float(is_sharpe.quantile(0.9)) if len(is_sharpe) else np.nan,
         "is_share_gt1": _share(is_sharpe, 1.0),
@@ -184,6 +187,7 @@ def write_report(out_root: str | Path, name: str, top: int = 20) -> pd.DataFrame
         f"- runs: {len(run_ids)} ({', '.join(run_ids[:6])}{', ...' if len(run_ids) > 6 else ''})",
         f"- evaluated expressions: {stats.get('n', 0)} unique canonical forms",
         f"- decisions: {stats.get('n_decision', {})}",
+        f"- debater verdicts: {stats.get('n_debate', {})}",
         "- data isolation: the optimisation loop and the reviewer saw in-sample only; "
         "OOS/holdout are display-only and were never fed back",
         "",

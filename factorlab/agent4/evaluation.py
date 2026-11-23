@@ -75,6 +75,7 @@ def evaluate_is_candidates(
     critic,
     max_rounds: int = 1,
     verbose: bool = True,
+    debater=None,
 ) -> list[dict]:
     """Evaluate new Agent-3 expressions with IS data only.
 
@@ -118,6 +119,21 @@ def evaluate_is_candidates(
                 records.append(record)
                 continue
             spec = FactorSpec(kind="expression", expression=expression)
+            debate = None
+            if debater is not None:
+                try:
+                    debate = debater.debate(hypothesis, idea, expression)
+                except Exception as exc:  # pragma: no cover - defensive
+                    debate = {"verdict": "unknown", "source": "error", "error": str(exc)}
+                record["debate"] = debate
+                record["debate_verdict"] = debate.get("verdict")
+                if verbose:
+                    print(
+                        f"    [debate] {debate.get('verdict')}"
+                        f" ({debate.get('source')}): "
+                        f"{str(debate.get('economic_objection') or debate.get('logic_objection') or '')[:110]}",
+                        flush=True,
+                    )
             if verbose:
                 print(f"  [IS] grid: {expression}", flush=True)
             grid_result = grid.run_spec(spec)
@@ -152,7 +168,11 @@ def evaluate_is_candidates(
             panel_is,
             max_rounds=max_rounds,
             stability=stability,
-            extra={"evaluation_protocol": IS_PROTOCOL, "round": round_index},
+            extra={
+                "evaluation_protocol": IS_PROTOCOL,
+                "round": round_index,
+                **({"debate": debate} if debate else {}),
+            },
         )
         record["decision"] = review.get("decision")
         record["reasoning"] = review.get("reasoning", "")

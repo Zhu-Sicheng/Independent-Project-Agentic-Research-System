@@ -112,6 +112,7 @@ factorlab/
   agent5/              # OUR feedback layer
     feedback.py        #   in-sample feedback records -> agent memory
     decision.py        #   round-improvement checks + reviewer revisions
+  debater.py           # pre-evaluation red team: economic meaning + practical logic
   orchestrator.py      # mining loop, logging, report, equity plot
   cli.py               # command line entry point
 docs/
@@ -795,6 +796,26 @@ python -m factorlab.field_cards --rebuild
 python -m factorlab.field_cards --field close
 ```
 
+### 8.6 Debater agent (pre-evaluation red team)
+
+Between Agent 3 (expressions) and our evaluation, `factorlab/debater.py`
+challenges every expression on **economic meaning and practical logic** rather
+than on performance:
+
+* construct validity -- does the expression measure the stated signal concept? is the orientation consistent with the mechanism? do the lookbacks match the claimed decay?
+* field semantics -- activity vs direction (`volume`/`amount` measure activity), non-stationary price levels, duplicated derived fields, weak coverage
+* real-world logic -- who is on the other side, limits to arbitrage, shorting and crowding, universe and regime
+* tautology and proxies -- forward-looking constructions or trivial size/liquidity/style proxies
+* hypothesis alignment -- does the expression test the stated mechanism?
+
+The verdict (`sound` / `concerns` / `reject`), economic and logic objections and
+up to three questions are stored as `record["debate"]`, handed to the reviewer as
+extra evidence, and written into the next feedback round so Agent 3 can answer
+the objections. The agent uses the LLM when configured and deterministic
+structural checks otherwise (missing mechanism fields, lookback far beyond the
+horizon, raw-field expressions). It never sees OOS/holdout numbers. Disable with
+`--no-debate`; `run.json` and the report include the debate verdict distribution.
+
 ### 9. Known limitations / next steps
 
 1. **Only price/volume**: no sector, size neutralisation or fundamentals;
@@ -918,6 +939,7 @@ factorlab/
   agent5/              # 我方反馈层
     feedback.py        #   把样本内证据写回 agent memory
     decision.py        #   反馈轮改进判断 + 评审改写候选
+  debater.py           # 评估前红队：经济学含义 + 实际逻辑质疑
   orchestrator.py      # 挖掘主循环、日志、报告、净值图
   cli.py               # 命令行入口
 docs/
@@ -1495,6 +1517,22 @@ python skills/install.py --dest <skills 目录>  # 例如 %USERPROFILE%\.claude\
 python -m factorlab.field_cards --rebuild
 python -m factorlab.field_cards --field close
 ```
+
+### 8.6 Debater agent（评估前红队）
+
+在 Agent 3 产出表达式之后、进入我方评估之前，`factorlab/debater.py` 会从**经济学含义与实际逻辑**
+角度质疑每条表达式（不看绩效指标）：
+
+* 构造是否有效：表达式是否测量了假设中的信号概念？方向是否与机制一致？回看窗口是否匹配假设的衰减期限？
+* 字段语义：volume/amount 度量的是活跃度而非方向；价格水平非平稳；派生字段是否重复；覆盖是否薄弱
+* 现实逻辑：对手盘是谁、套利限制、做空与拥挤、市场与 regime 是否适配
+* 同义反复/代理：表达式是否机械包含未来信息，或只是规模/流动性/风格的简单代理
+* 与假设的一致性：表达式检验的是假设本身还是别的东西
+
+输出 `sound` / `concerns` / `reject` 三种判定，外加经济学质疑、逻辑质疑和最多 3 个问题，保存为
+`record["debate"]`，作为额外证据传给 reviewer，并写入下一轮反馈让 Agent 3 正面回应。有 LLM 时用
+LLM，否则用确定性结构检查（机制字段缺失、回看窗口远超期限、原始字段直接作为因子）。它看不到
+OOS/holdout 数据。可用 `--no-debate` 关闭；`run.json` 与报告会记录判定分布。
 
 ### 9. 已知限制 / 下一步
 

@@ -133,6 +133,13 @@ class TestIsolation(unittest.TestCase):
                 "suggested_changes": ["smooth"],
                 "is": {"metrics": {"sharpe": 0.8, "turnover": 40.0}},
                 "stability_is": {"flags": ["window_span_crosses_zero"]},
+                "debate": {
+                    "verdict": "concerns",
+                    "economic_objection": "volume measures activity, not direction",
+                    "logic_objection": "window is much longer than the claimed horizon",
+                    "questions": ["why 252 days?"],
+                    "source": "llm",
+                },
                 "_dataset_id": "ds_market",
                 "_family": "short_term_reversal",
             }
@@ -157,6 +164,13 @@ class TestIsolation(unittest.TestCase):
             self.assertIn("metrics", observed["payload"])
             self.assertIn("notes", observed["payload"])
             self.assertEqual(observed["payload"]["split"], "development")
+            # the debater objections travel with the feedback to Agent 3
+            self.assertIn("Debater", observed["payload"]["notes"])
+            self.assertIn("volume measures activity", observed["payload"]["notes"])
+            # the raw record keeps the structured verdict (the model-visible
+            # observation keeps the objections in `notes`)
+            raw_feedback = next(r for r in snapshot.records if r["kind"] == "feedback")
+            self.assertEqual(raw_feedback["payload"]["debate"]["verdict"], "concerns")
 
 
 class TestFeedbackLimits(unittest.TestCase):
