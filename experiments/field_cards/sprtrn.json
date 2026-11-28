@@ -1,0 +1,36 @@
+{
+  "field": "sprtrn",
+  "eda": [],
+  "backtests": [
+    {
+      "field": "sprtrn",
+      "run_id": "s500-c7-r004",
+      "round": 0,
+      "hypothesis": "指数成交量高潮状态：下跌伴相对放量后的短期弱势",
+      "expression": "-1 * safe_div(ts_returns(close, 5) * ts_sum(sprtrn, 5), ts_std_dev(sprtrn, 63)) * safe_div(ts_mean(volume, 5), ts_mean(volume, 252))",
+      "decision": null,
+      "is_sharpe": null,
+      "is_turnover": null,
+      "is_rank_ic": null,
+      "oos_sharpe": null,
+      "holdout_sharpe": null,
+      "subuniverse_sharpe": null,
+      "updated_at": "2026-11-27T17:42:41.103703+00:00"
+    },
+    {
+      "field": "sprtrn",
+      "run_id": "s500-c7-r004",
+      "round": 1,
+      "hypothesis": "指数成交量高潮状态：下跌伴相对放量后的短期弱势",
+      "expression": "-1 * ts_returns(close, 5) * ts_sum(sprtrn, 5) * safe_div(ts_mean(volume, 5), ts_mean(volume, 252))",
+      "decision": null,
+      "is_sharpe": null,
+      "is_turnover": null,
+      "is_rank_ic": null,
+      "oos_sharpe": null,
+      "holdout_sharpe": null,
+      "subuniverse_sharpe": null,
+      "updated_at": "2026-11-27T17:42:41.103703+00:00"
+    }
+  ]
+}

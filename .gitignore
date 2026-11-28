@@ -52,6 +52,7 @@ progress.md
 
 # campaign working directories: only the published summary/README/figures are tracked
 experiments/*/s500-*/
+experiments/*/s500r-*/
 experiments/*/logs/
 experiments/*/progress.log
 experiments/*/research_memory.sqlite3

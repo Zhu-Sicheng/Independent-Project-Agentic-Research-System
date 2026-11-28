@@ -1,6 +1,6 @@
 # Field card: `DlyAsk`
 
-_updated 2026-11-22 17:49:00_
+_updated 2026-11-28 11:04:35_
 
 - in current panel vocabulary: **no (raw data-contract field, historical records only)**
 
@@ -8,7 +8,7 @@ _updated 2026-11-22 17:49:00_
 
 _no Agent-1 EDA evidence for this field (derived or not in raw data)_
 
-## Backtest evidence (28)
+## Backtest evidence (32)
 
 | run_id | round | hypothesis | expression | decision | is_sharpe | is_turnover | is_rank_ic | oos_sharpe | holdout_sharpe | subuniverse_sharpe |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -36,6 +36,10 @@ _no Agent-1 EDA evidence for this field (derived or not in raw data)_
 | s500-c5-r001 | 2 | Compressed SPY bid-ask spread relative to its own recent norm precedes weaker index returns | -1 * ts_zscore(safe_div(DlyBid, DlyAsk) * safe_div(close, close), 63) | - | - | - | - | - | - | - |
 | s500-c6-r006 | 1 | 大盘报价价差扩张：流动性压力抬升预示短期风险资产回报偏低 | -1 * ts_zscore(ts_mean(safe_div(DlyAsk, close), 5), 60) * ts_delta(ts_mean(safe_div(DlyBid, close), 5), 5) | - | - | - | - | - | - | - |
 | s500-c6-r006 | 3 | 大盘报价价差扩张：流动性压力抬升预示短期风险资产回报偏低 | -1 * ts_zscore(ts_mean(safe_div(DlyAsk, close), 5), 60) * ts_zscore(ts_mean(safe_div(DlyBid, close), 5), 60) | - | - | - | - | - | - | - |
+| s500-c3-r005 | 0 | 市场流动性紧张度与半价差冲击作为短期大盘收益的反向信号 | ts_zscore(safe_div(safe_div(DlyAsk, DlyBid), safe_div(close, close)), 63) | - | - | - | - | - | - | - |
+| s500-c5-r002 | 1 | Liquidity stress timing: widening bid-ask spread predicts weaker forward return | -1 * safe_div(safe_div(ts_mean(safe_div(DlyAsk, DlyBid), 10), ts_mean(safe_div(DlyAsk, DlyBid), 63)), 1 + ts_returns(close, 10, 0)) | - | - | - | - | - | - | - |
+| s500-c5-r002 | 2 | Liquidity stress timing: widening bid-ask spread predicts weaker forward return | -1 * ts_zscore(ts_mean(safe_div(safe_div(DlyAsk, close), safe_div(DlyBid, close)), 21), 63) | - | - | - | - | - | - | - |
+| s500-c5-r002 | 3 | Liquidity stress timing: widening bid-ask spread predicts weaker forward return | -1 * ts_zscore(ts_mean(safe_div(safe_div(DlyAsk, close), safe_div(DlyBid, close)), 10), 63) | - | - | - | - | - | - | - |
 | sysv1-h5 | 0 | Bid-ask spread widening as liquidity-stress predictor of index drawdowns | -1 * ts_zscore(safe_div(ts_mean(safe_div(ts_range(DlyAsk, 10), DlyBid), 10), ts_mean(safe_div(ts_range(DlyAsk, 120), DlyBid), 120)), 120) | - | - | - | - | - | - | - |
 | camp-c1-r001 | 0 | Relative quoted spread expansion versus its own norm as a liquidity-stress state signal | ts_zscore(ts_mean(safe_div(safe_div(DlyAsk, close), safe_div(DlyBid, close)), 20), 120) | - | - | - | - | - | - | - |
 | camp-c3-r003 | 0 | Elevated SPY quoted spread predicts weaker subsequent index returns | 0 - ts_zscore(ts_mean(ts_returns(safe_div(DlyBid, DlyAsk), 1), 5), 60) | - | - | - | - | - | - | - |
