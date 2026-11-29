@@ -149,16 +149,19 @@ def evaluate_is_candidates(
             continue
 
         stability = None
-        try:
-            attempt_like = {
-                "hypothesis": candidate.get("expression_id"),
-                "spec": spec.to_dict(),
-                "grid": summary,
-            }
-            stability = stability_summary(panel_is, attempt_like)
-            record["stability_is"] = stability
-        except Exception as exc:  # pragma: no cover - defensive
-            record["stability_error"] = f"{type(exc).__name__}: {exc}"
+        import os as _os
+
+        if _os.getenv("FACTORLAB_SKIP_STABILITY") != "1":
+            try:
+                attempt_like = {
+                    "hypothesis": candidate.get("expression_id"),
+                    "spec": spec.to_dict(),
+                    "grid": summary,
+                }
+                stability = stability_summary(panel_is, attempt_like)
+                record["stability_is"] = stability
+            except Exception as exc:  # pragma: no cover - defensive
+                record["stability_error"] = f"{type(exc).__name__}: {exc}"
 
         review = critic.review(
             hypothesis,

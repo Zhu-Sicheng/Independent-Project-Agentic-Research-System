@@ -237,6 +237,41 @@ def run_agent3(
     return agent.artifacts.root, result
 
 
+def _existing_agent_report(run_dir: Path) -> dict:
+    """Status payload for an already-completed Agent-1 run (reused in A/B runs)."""
+    status = "completed"
+    state = Path(run_dir) / "run_state.json"
+    if state.exists():
+        try:
+            status = str(json.loads(state.read_text(encoding="utf-8")).get("status") or status)
+        except (json.JSONDecodeError, OSError):
+            pass
+    return {"status": status, "reused": True}
+
+
+def _existing_agent2_result(run_dir: Path) -> dict:
+    """Ideas payload for an already-completed Agent-2 run (reused in A/B runs)."""
+    run_dir = Path(run_dir)
+    status = "completed"
+    state = run_dir / "run_state.json"
+    if state.exists():
+        try:
+            status = str(json.loads(state.read_text(encoding="utf-8")).get("status") or status)
+        except (json.JSONDecodeError, OSError):
+            pass
+    ideas: list[dict] = []
+    ideas_file = run_dir / "ideas.json"
+    if ideas_file.exists():
+        try:
+            payload = json.loads(ideas_file.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            payload = {}
+        items = payload.get("ideas", payload) if isinstance(payload, dict) else payload
+        if isinstance(items, list):
+            ideas = [idea for idea in items if isinstance(idea, dict)]
+    return {"status": status, "ideas": ideas, "reused": True}
+
+
 def _json_safe(value):
     """Replace NaN/Inf with None so the record file is strict JSON."""
     import math
@@ -335,6 +370,8 @@ def run_pipeline(
     llm_token_budget: Optional[int] = None,
     incremental: bool = True,
     force: bool = False,
+    agent1_run: Optional[Path] = None,
+    agent2_run: Optional[Path] = None,
     data_root: Optional[Path] = None,
     panel_dir: Optional[Path] = None,
     run_id: Optional[str] = None,
@@ -385,13 +422,18 @@ def run_pipeline(
     say(f"data: {data_root}")
 
     # ---- his agents: data understanding + ideas (cutoff = IS end) ----
-    agent1_dir, agent1_report = run_agent1(
-        output_root / "agent1", data_root, research_end, mode=modes["agent1"],
-        max_files=max_files, max_rows=max_rows, plots=plots,
-        llm_max_turns=llm_max_turns, llm_tool_calls=llm_tool_calls,
-        llm_token_budget=llm_token_budget,
-    )
-    say(f"agent1: {agent1_dir.name} status={agent1_report.get('status')}")
+    if agent1_run is not None:
+        agent1_dir = Path(agent1_run).resolve()
+        agent1_report = _existing_agent_report(agent1_dir)
+        say(f"agent1: reused {agent1_dir} status={agent1_report.get('status')}")
+    else:
+        agent1_dir, agent1_report = run_agent1(
+            output_root / "agent1", data_root, research_end, mode=modes["agent1"],
+            max_files=max_files, max_rows=max_rows, plots=plots,
+            llm_max_turns=llm_max_turns, llm_tool_calls=llm_tool_calls,
+            llm_token_budget=llm_token_budget,
+        )
+        say(f"agent1: {agent1_dir.name} status={agent1_report.get('status')}")
     if agent1_report.get("status") != "completed":
         # a partial EDA run makes Agent 3 refuse the chain; fall back to the
         # deterministic agent so one flaky LLM call cannot kill the whole run
@@ -412,11 +454,21 @@ def run_pipeline(
             llm_token_budget=llm_token_budget,
         )
 
-    agent2_dir, agent2_result = _run_agent2(modes["agent2"])
-    if agent2_result.get("status") != "completed" and modes["agent2"] != "offline":
+    if agent2_run is not None:
+        agent2_dir = Path(agent2_run).resolve()
+        agent2_result = _existing_agent2_result(agent2_dir)
+        if agent2_result.get("status") != "completed":
+            raise RuntimeError(f"reused agent2 run is not completed: {agent2_dir}")
+        say(
+            f"agent2: reused {agent2_dir} status={agent2_result.get('status')} "
+            f"ideas={len(agent2_result.get('ideas') or [])}"
+        )
+    else:
+        agent2_dir, agent2_result = _run_agent2(modes["agent2"])
+    if agent2_run is None and agent2_result.get("status") != "completed" and modes["agent2"] != "offline":
         say(f"agent2: status={agent2_result.get('status')}; retrying once")
         agent2_dir, agent2_result = _run_agent2(modes["agent2"])
-    if agent2_result.get("status") != "completed":
+    if agent2_run is None and agent2_result.get("status") != "completed":
         say("agent2: falling back to offline ideas so the run can continue")
         agent2_dir, agent2_result = _run_agent2("offline")
     ideas_list = agent2_result.get("ideas", [])
@@ -572,25 +624,30 @@ def run_pipeline(
     records = display_evaluation(
         panel_full, records, run_id, output_root, verbose=verbose,
         only_missing=incremental and not force, labels=labels, pnl_mode=pnl_mode,
+        compute_stability=os.getenv("FACTORLAB_FAST_DISPLAY") != "1",
     )
     from .xy_results import EVENTS_PATH, record_events, rebuild_index, upsert_evaluations
 
     store_stats = upsert_evaluations(eval_path, records, run_id)
     events_written = record_events(EVENTS_PATH, run_id, records)
-    index_stats = rebuild_index()
+    fast_finalize = os.getenv("FACTORLAB_FAST_FINALIZE") == "1"
+    index_stats = {"n_records": 0, "skipped": True} if fast_finalize else rebuild_index()
     say(
         f"results store: inserted {store_stats['inserted']}, updated {store_stats['updated']}, "
         f"unchanged {store_stats['unchanged']}; {events_written} events; "
         f"index {index_stats['n_records']} records"
     )
     # ---- field cards: EDA evidence + every backtest that touches the field ----
-    try:
-        from .field_cards import update_field_cards
+    if os.getenv("FACTORLAB_FAST_FINALIZE") == "1":
+        say("field cards: skipped (FACTORLAB_FAST_FINALIZE=1; refreshed after the campaign)")
+    else:
+        try:
+            from .field_cards import update_field_cards
 
-        n_cards = update_field_cards(PROJECT_ROOT / "experiments")
-        say(f"field cards: refreshed {n_cards} cards under experiments/field_cards/")
-    except Exception as exc:  # cards are derived; never fail the run for them
-        say(f"field cards: skipped ({type(exc).__name__}: {exc})")
+            n_cards = update_field_cards(PROJECT_ROOT / "experiments")
+            say(f"field cards: refreshed {n_cards} cards under experiments/field_cards/")
+        except Exception as exc:  # cards are derived; never fail the run for them
+            say(f"field cards: skipped ({type(exc).__name__}: {exc})")
 
     # ---- factor pool for accepted candidates (IS-selected configuration) ----
     pool = FactorPool(output_root / "pool")
@@ -757,6 +814,10 @@ def main(argv: Optional[list[str]] = None) -> None:
     parser.add_argument("--panel", default=None)
     parser.add_argument("--out-root", default=None)
     parser.add_argument("--run-id", default=None)
+    parser.add_argument("--agent1-run", default=None,
+                        help="reuse an existing Agent-1 run directory (skip EDA)")
+    parser.add_argument("--agent2-run", default=None,
+                        help="reuse an existing Agent-2 run directory (same ideas; skip ideation)")
     parser.add_argument("--experiment-name", default=None,
                         help="slug for experiments/<YYYYMMDD>-<slug>/ (default: run id tag)")
     parser.add_argument(
@@ -819,6 +880,8 @@ def main(argv: Optional[list[str]] = None) -> None:
         pnl_mode=args.pnl_mode,
         incremental=args.incremental,
         force=args.force,
+        agent1_run=Path(args.agent1_run) if args.agent1_run else None,
+        agent2_run=Path(args.agent2_run) if args.agent2_run else None,
         agent_modes=agent_modes,
         min_ideas=args.min_ideas,
         max_ideas=args.max_ideas,

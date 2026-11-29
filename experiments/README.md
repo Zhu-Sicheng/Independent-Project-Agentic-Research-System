@@ -17,3 +17,4 @@ and archived attempt records in `<experiment>/records/`.
 | 20261115-systemv1-500 | 20261115 | Published results: `systemv1-500` |  |  | 60 |  |  |
 | 20261122-systemv1-500 | 20261122 | Published results: `systemv1-500` |  |  | 60 |  |  |
 | 20261127-systemv1-500 | 20261127 | Published results: `systemv1-500` |  |  | 60 |  |  |
+| 20261129-ab-debate | 20261129 | 同 idea 的 Debater A/B 对比（with vs without） |  |  |  | 2 |  |

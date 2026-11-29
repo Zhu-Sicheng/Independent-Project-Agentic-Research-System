@@ -24,6 +24,7 @@ def display_evaluation(
     compute_stability: bool = True,
     redraw: bool = False,
     pnl_mode: str = "additive",
+    draw: Optional[bool] = None,
 ) -> list[dict]:
     """Re-apply the IS-chosen configuration to the full panel and draw it.
 
@@ -36,6 +37,10 @@ def display_evaluation(
     from factorlab.stability import run_stability
     from factorlab.view import draw_panels
 
+    import os
+
+    if draw is None:
+        draw = os.getenv("FACTORLAB_FAST_DISPLAY") != "1"
     split = split or US_EQUITY_SPLIT
     masks = resolve_split(panel_full.dates, split)
     display_root = output_root / "display"
@@ -71,15 +76,16 @@ def display_evaluation(
             )
             target = display_root / str(record["expression_id"])
             target.mkdir(parents=True, exist_ok=True)
-            draw_panels(
-                result.pnl,
-                result.turnover,
-                result.ic,
-                result.segments,
-                masks,
-                target / "pnl.png",
-                title,
-            )
+            if draw:
+                draw_panels(
+                    result.pnl,
+                    result.turnover,
+                    result.ic,
+                    result.segments,
+                    masks,
+                    target / "pnl.png",
+                    title,
+                )
             attempt_like = {
                 "hypothesis": record["expression_id"],
                 "spec": {"kind": "expression", "expression": record["expression"]},
@@ -94,7 +100,9 @@ def display_evaluation(
                 stability_dir = record["display"].get("stability_dir")
             record["display"] = {
                 "segments": result.segments,
-                "figure": (target / "pnl.png").relative_to(output_root).as_posix(),
+                "figure": (
+                    (target / "pnl.png").relative_to(output_root).as_posix() if draw else None
+                ),
                 "stability_dir": (
                     (Path(stability_dir).relative_to(output_root).as_posix()
                      if stability_dir and Path(stability_dir).is_absolute()

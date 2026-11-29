@@ -1,6 +1,6 @@
 # Field card: `ewretx`
 
-_updated 2026-11-28 11:04:35_
+_updated 2026-11-29 17:27:37_
 
 - in current panel vocabulary: **no (raw data-contract field, historical records only)**
 
