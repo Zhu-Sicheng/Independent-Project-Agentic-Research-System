@@ -2,7 +2,7 @@
 
 ## 实验设计
 
-- **相同 idea**：两臂复用 2026-11-27 campaign 中完全相同的 Agent-1 / Agent-2 产物（36 个 idea unit，每个 unit 5–6 个假设），只有 debater 开关不同。
+- **相同 idea**：两臂复用 2026-11-27 campaign 中完全相同的 Agent-1 / Agent-2 产物（共 51 组可用 unit，每组 5–6 个假设；本次两臂分别覆盖 35 / 33 个 unit 的因子，其余 unit 因 Agent-3 采样未被评估），只有 debater 开关不同。
 - with-debater：`--rounds 2 --max-idea-rounds 2 --max-evals 8 --max-expressions-per-idea 2`，debater 开启（LLM）。
 - without-debater：完全相同的参数，追加 `--no-debate`。
 - 评估预算：两臂都关闭了 IS stability battery（`FACTORLAB_SKIP_STABILITY=1`），grid 仍为 8 个配置。该精简对两臂完全一致，不改变因子集合，但 accept/optimize 的判定会比完整流水线更保守。
@@ -72,10 +72,26 @@
 
 ## 复现
 
+两臂复用同一批 Agent-1/Agent-2 运行目录，逐个 unit 调用两次流水线（只有 debater 开关不同）：
+
 ```bash
-# 复用 2026-11-27 campaign 的 Agent-1/Agent-2 产物，两臂各跑到 300 个评估
-python -u .git/ab_driver.py      # 7 workers/arm，target=300/arm
-python -u .git/ab_compare.py     # 生成 README / comparison.json / csv / png
+# with-debater（默认开启 debater；评估预算与实验一致）
+python -m factorlab.xy_pipeline --mode offline --agent2-mode llm --agent3-mode llm \
+  --rounds 2 --max-idea-rounds 2 --max-evals 8 --max-expressions-per-idea 2 \
+  --agent1-run <agent1_run_dir> --agent2-run <agent2_run_dir> \
+  --out-root experiments/20261129-ab-debate/runs/with-debater \
+  --run-id ab-u000-with-debater
+
+# without-debater：同样的命令追加 --no-debate，输出目录改成 runs/without-debater
+python -m factorlab.xy_pipeline ... --no-debate \
+  --out-root experiments/20261129-ab-debate/runs/without-debater \
+  --run-id ab-u000-without-debater
 ```
+
+两个环境变量只影响计算量、不改变因子集合、且两臂一致：
+`FACTORLAB_FAST_DISPLAY=1`（只算 OOS/holdout 指标、不画图）、
+`FACTORLAB_SKIP_STABILITY=1`（跳过 IS stability battery）。
+对比脚本读取 `runs/<arm>/*/evaluations.json`，去重后生成
+`factors_<arm>.csv`、`comparison.json`、`comparison.png` 与本 README。
 
 ![comparison](comparison.png)
