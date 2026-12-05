@@ -359,6 +359,7 @@ def run_pipeline(
     rounds: int = 3,
     max_idea_rounds: int = 3,
     debate: bool = True,
+    debater_evidence: bool = False,
     pnl_mode: str = "additive",
     agent_modes: Optional[dict] = None,
     min_ideas: int = 2,
@@ -484,9 +485,24 @@ def run_pipeline(
     )
     llm_client = build_client(LLMSettings.from_env())
     critic = CriticAgent(llm_client)
-    debater = DebaterAgent(llm_client) if debate else None
+    debater = (
+        DebaterAgent(
+            llm_client,
+            evidence=debater_evidence,
+            field_cards_dir=PROJECT_ROOT / "experiments" / "field_cards",
+        )
+        if debate
+        else None
+    )
     say(
-        "debater: " + (f"enabled ({debater.mode})" if debater is not None else "disabled")
+        "debater: "
+        + (
+            f"enabled ({debater.mode}"
+            + (", evidence=EDA field cards + run history" if debater_evidence else "")
+            + ")"
+            if debater is not None
+            else "disabled"
+        )
     )
 
     agent3_runs: list[str] = []
@@ -557,6 +573,7 @@ def run_pipeline(
         new_records = evaluate_is_candidates(
             panel_is, candidates, ideas, seen, run_id, round_index, grid, critic,
             max_rounds=max_rounds, verbose=verbose, debater=debater,
+            prior_records=records,
         )
         annotate(new_records)
         records.extend(new_records)
@@ -710,6 +727,7 @@ def run_pipeline(
         "n_displayed": sum(1 for r in records if r.get("display")),
         "n_accepted": accepted,
         "n_debated": sum(1 for r in records if r.get("debate")),
+        "debater_evidence": bool(debater_evidence),
         "debate_verdicts": {
             verdict: sum(
                 1 for r in records if (r.get("debate") or {}).get("verdict") == verdict
@@ -835,6 +853,8 @@ def main(argv: Optional[list[str]] = None) -> None:
                         help="cumulative pnl convention (default: additive cumsum)")
     parser.add_argument("--no-debate", dest="debate", action="store_false", default=True,
                         help="skip the pre-evaluation debater challenge (economic/practical logic)")
+    parser.add_argument("--debater-evidence", dest="debater_evidence", action="store_true", default=False,
+                        help="give the debater EDA field evidence + earlier evaluations of the run")
     parser.add_argument("--incremental", dest="incremental", action="store_true", default=True,
                         help="resume an existing run and only evaluate new expressions (default)")
     parser.add_argument("--no-incremental", dest="incremental", action="store_false",
@@ -877,6 +897,7 @@ def main(argv: Optional[list[str]] = None) -> None:
         rounds=args.rounds,
         max_idea_rounds=args.max_idea_rounds,
         debate=args.debate,
+        debater_evidence=args.debater_evidence,
         pnl_mode=args.pnl_mode,
         incremental=args.incremental,
         force=args.force,

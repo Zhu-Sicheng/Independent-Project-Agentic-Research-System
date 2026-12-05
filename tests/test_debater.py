@@ -1,6 +1,7 @@
 """Tests for the debater agent: practice-logic checks and pipeline wiring."""
 
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -268,6 +269,95 @@ class TestPipelineWiring(unittest.TestCase):
         )
         self.assertEqual(records[0]["status"], "evaluated")
         self.assertNotIn("debate", records[0])
+
+
+class TestEvidenceMode(unittest.TestCase):
+    def _cards_dir(self, tmp: Path) -> Path:
+        cards = tmp / "field_cards"
+        cards.mkdir()
+        (cards / "close.md").write_text(
+            "# Field card: `close`\n\n"
+            "## EDA evidence\n\n"
+            "| source_field | dataset_id | semantic_role | factor_usage |\n"
+            "|---|---|---|---|\n"
+            "| Adj_Close | ds_a | price | candidate_requires_confirmation |\n"
+            "| DlyClose | ds_b | price | candidate_requires_confirmation |\n\n"
+            "## Backtest evidence (2)\n\n"
+            "| run_id | expression | decision | is_sharpe |\n"
+            "|---|---|---|---|\n"
+            "| r1 | -ts_returns(close, 5) | accept | 1.20 |\n",
+            encoding="utf-8",
+        )
+        return cards
+
+    def test_build_debate_evidence_reads_cards_and_history(self):
+        import tempfile
+
+        from factorlab.debater import build_debate_evidence
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cards = self._cards_dir(Path(tmp))
+            evidence = build_debate_evidence(
+                "ts_mean(close, 5)",
+                field_cards_dir=cards,
+                prior_records=[
+                    {
+                        "expression": "-ts_returns(close, 5)",
+                        "decision": "optimize",
+                        "debate": {"verdict": "concerns"},
+                        "is": {"metrics": {"sharpe": 0.8}},
+                    }
+                ],
+            )
+        self.assertIn("field_cards", evidence)
+        self.assertIn("close", evidence["field_cards"])
+        self.assertTrue(any("price" in row for row in evidence["field_cards"]["close"]["eda"]))
+        self.assertEqual(evidence["earlier_evaluations_in_this_run"][0]["decision"], "optimize")
+
+    def test_evidence_is_included_in_the_llm_prompt(self):
+        from factorlab.debater import DebaterAgent
+
+        class CapturingLLM(FakeLLM):
+            def __init__(self):
+                super().__init__({"verdict": "concerns", "severity": 0.3})
+                self.last_user = ""
+
+            def complete_json(self, system, user, retries=2):
+                self.last_user = user
+                return super().complete_json(system, user, retries)
+
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cards = self._cards_dir(Path(tmp))
+            llm = CapturingLLM()
+            agent = DebaterAgent(llm, evidence=True, field_cards_dir=cards)
+            agent.debate(
+                make_hypothesis(make_idea()),
+                make_idea(),
+                "ts_mean(close, 5)",
+                prior_records=[{"expression": "x", "decision": "abandon", "is": {"metrics": {}}}],
+            )
+        self.assertIn('"additional_evidence":', llm.last_user)
+        self.assertIn('"field_cards"', llm.last_user)
+        self.assertIn("price", llm.last_user)
+
+    def test_plain_debater_has_no_extra_evidence(self):
+        from factorlab.debater import DebaterAgent
+
+        class CapturingLLM(FakeLLM):
+            def __init__(self):
+                super().__init__({"verdict": "sound", "severity": 0.0})
+                self.last_user = ""
+
+            def complete_json(self, system, user, retries=2):
+                self.last_user = user
+                return super().complete_json(system, user, retries)
+
+        llm = CapturingLLM()
+        DebaterAgent(llm).debate(make_hypothesis(make_idea()), make_idea(), "ts_mean(close, 5)")
+        self.assertNotIn('"additional_evidence":', llm.last_user)
+        self.assertNotIn('"field_cards"', llm.last_user)
 
 
 if __name__ == "__main__":

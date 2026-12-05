@@ -76,6 +76,7 @@ def evaluate_is_candidates(
     max_rounds: int = 1,
     verbose: bool = True,
     debater=None,
+    prior_records: Optional[list[dict]] = None,
 ) -> list[dict]:
     """Evaluate new Agent-3 expressions with IS data only.
 
@@ -88,6 +89,7 @@ def evaluate_is_candidates(
     from factorlab.stability import stability_summary
 
     records: list[dict] = []
+    history: list[dict] = list(prior_records or [])
     for candidate in candidates:
         status = str(candidate.get("status", ""))
         if not (
@@ -117,12 +119,15 @@ def evaluate_is_candidates(
             if not report.ok:
                 record["error"] = "; ".join(report.errors)
                 records.append(record)
+                history.append(record)
                 continue
             spec = FactorSpec(kind="expression", expression=expression)
             debate = None
             if debater is not None:
                 try:
-                    debate = debater.debate(hypothesis, idea, expression)
+                    debate = debater.debate(
+                        hypothesis, idea, expression, prior_records=history
+                    )
                 except Exception as exc:  # pragma: no cover - defensive
                     debate = {"verdict": "unknown", "source": "error", "error": str(exc)}
                 record["debate"] = debate
@@ -146,6 +151,7 @@ def evaluate_is_candidates(
         except Exception as exc:  # pragma: no cover - defensive
             record["error"] = f"{type(exc).__name__}: {exc}"
             records.append(record)
+            history.append(record)
             continue
 
         stability = None
@@ -189,4 +195,5 @@ def evaluate_is_candidates(
         if verbose:
             print(f"    {record['decision']}: {str(record['reasoning'])[:120]}", flush=True)
         records.append(record)
+        history.append(record)
     return records

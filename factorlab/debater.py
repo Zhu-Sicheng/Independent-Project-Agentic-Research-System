@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 from typing import Any, Optional
 
 VERDICTS = ("sound", "concerns", "reject")
@@ -64,6 +65,88 @@ _OPERATOR_NAMES = {
 }
 
 
+def _card_excerpt(path: Path, max_rows: int = 4) -> dict:
+    """Compact EDA + backtest evidence from one evolving field card."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    evidence: dict[str, Any] = {}
+    sections = re.split(r"^## ", text, flags=re.M)
+    for section in sections:
+        title, _, body = section.partition("\n")
+        title = title.strip()
+        if title.startswith("EDA evidence"):
+            rows = [line for line in body.splitlines() if line.startswith("|")]
+            if len(rows) >= 3:
+                evidence["eda"] = rows[: max_rows + 2]
+        elif title.startswith("Backtest evidence"):
+            rows = [line for line in body.splitlines() if line.startswith("|")]
+            if len(rows) >= 3:
+                evidence["backtests"] = rows[: max_rows + 2]
+        elif title.startswith("Field card"):
+            evidence["header"] = [line.strip("- ").strip() for line in body.splitlines() if line.strip()][:4]
+    return evidence
+
+
+def build_debate_evidence(
+    expression: str,
+    field_cards_dir: Optional[Path] = None,
+    prior_records: Optional[list[dict]] = None,
+    max_chars: int = 2600,
+) -> dict:
+    """Extra information the debater gets but the expression agent does not.
+
+    The expression agent only gets the idea text, the operator registry and its
+    research memory. The debater (when evidence is enabled) additionally sees
+    the EDA evidence attached to every field in the expression (semantic role,
+    coverage, point-in-time caveats from Agent 1) plus the backtests already
+    run on those fields, and a compact history of this run's earlier
+    evaluations. This lets it challenge field misuse and duplication with facts
+    instead of only with the hypothesis text.
+    """
+    evidence: dict[str, Any] = {}
+    fields = sorted(_expression_fields(expression))
+    if field_cards_dir is not None and fields:
+        cards_dir = Path(field_cards_dir)
+        cards = {}
+        for field in fields:
+            card = cards_dir / f"{field}.md"
+            if card.exists():
+                excerpt = _card_excerpt(card)
+                if excerpt:
+                    cards[field] = excerpt
+        if cards:
+            evidence["field_cards"] = cards
+    if prior_records:
+        history = []
+        for record in prior_records[-8:]:
+            expression_text = str(record.get("expression") or "")[:70]
+            metrics = ((record.get("is") or {}).get("metrics")) or {}
+            debate = record.get("debate") or {}
+            history.append(
+                {
+                    "expression": expression_text,
+                    "decision": record.get("decision"),
+                    "debate_verdict": debate.get("verdict"),
+                    "is_sharpe": metrics.get("sharpe"),
+                }
+            )
+        evidence["earlier_evaluations_in_this_run"] = history
+    # keep the prompt bounded
+    text = json.dumps(evidence, ensure_ascii=False)
+    if len(text) > max_chars:
+        evidence = {
+            "field_cards": {
+                field: {"eda": rows[:2], "backtests": rows[2:4]}
+                for field, card in (evidence.get("field_cards") or {}).items()
+                for rows in [card.get("eda", [])[:2] + card.get("backtests", [])[:2]]
+            },
+            "earlier_evaluations_in_this_run": (evidence.get("earlier_evaluations_in_this_run") or [])[-4:],
+        }
+    return evidence
+
+
 def debater_system() -> str:
     return """You are the DEBATER: an adversarial but constructive red-team reviewer of quantitative factor expressions.
 
@@ -93,7 +176,9 @@ Return exactly this JSON object:
 Use "reject" only when the expression cannot possibly measure the hypothesised mechanism (wrong field role, wrong sign logic, or a tautology). Use "concerns" when the mechanism may be intact but the construction has a clear practical flaw. Use "sound" when no economic or practical objection remains."""
 
 
-def debater_user(hypothesis: dict, idea: dict, expression: str) -> str:
+def debater_user(
+    hypothesis: dict, idea: dict, expression: str, evidence: Optional[dict] = None
+) -> str:
     payload = {
         "hypothesis": {
             "name": hypothesis.get("name"),
@@ -112,8 +197,13 @@ def debater_user(hypothesis: dict, idea: dict, expression: str) -> str:
         },
         "implementation": {"kind": "expression", "expression": expression},
     }
+    if evidence:
+        payload["additional_evidence"] = evidence
     return (
-        "Review the implementation against the hypothesis. Evidence:\n```json\n"
+        "Review the implementation against the hypothesis. Evidence follows; "
+        "`additional_evidence` (when present) contains EDA field evidence and "
+        "earlier evaluations of this run that the expression agent did not "
+        "see. Use it to challenge field misuse, duplication and data caveats.\n```json\n"
         + json.dumps(payload, ensure_ascii=False, indent=2)
         + "\n```\n\nReturn exactly the JSON schema from your instructions."
     )
@@ -220,29 +310,62 @@ def _offline_debate(hypothesis: dict, idea: dict, expression: str) -> dict:
 class DebaterAgent:
     """Pre-evaluation red team for expressions (LLM when available, rules otherwise)."""
 
-    def __init__(self, llm, enabled: bool = True):
+    def __init__(
+        self,
+        llm,
+        enabled: bool = True,
+        evidence: bool = False,
+        field_cards_dir: Optional[Path] = None,
+    ):
         self.llm = llm
         self.enabled = enabled
+        self.evidence = bool(evidence)
+        self.field_cards_dir = Path(field_cards_dir) if field_cards_dir else None
         self.last_source: Optional[str] = None
 
     @property
     def mode(self) -> str:
         return "llm" if getattr(self.llm, "available", False) else "offline-rules"
 
-    def debate(self, hypothesis: dict, idea: dict, expression: str) -> dict:
+    def debate(
+        self,
+        hypothesis: dict,
+        idea: dict,
+        expression: str,
+        prior_records: Optional[list[dict]] = None,
+    ) -> dict:
         if not self.enabled:
             return {"verdict": "unknown", "source": "disabled"}
+        evidence = None
+        if self.evidence:
+            evidence = build_debate_evidence(
+                expression, self.field_cards_dir, prior_records
+            )
         if getattr(self.llm, "available", False):
             try:
                 raw = self.llm.complete_json(
-                    debater_system(), debater_user(hypothesis, idea, expression)
+                    debater_system(),
+                    debater_user(hypothesis, idea, expression, evidence=evidence),
                 )
                 normalised = self._normalise(raw, hypothesis, idea, expression)
                 if normalised is not None:
-                    return normalised
+                    return self._with_evidence_meta(normalised, expression, evidence, prior_records)
             except Exception:  # pragma: no cover - defensive: LLM errors fall back
                 pass
-        return _offline_debate(hypothesis, idea, expression)
+        return self._with_evidence_meta(
+            _offline_debate(hypothesis, idea, expression), expression, evidence, prior_records
+        )
+
+    def _with_evidence_meta(self, result: dict, expression: str, evidence, prior_records) -> dict:
+        if evidence is None:
+            return result
+        enriched = dict(result)
+        enriched["evidence"] = {
+            "fields": sorted(_expression_fields(expression)),
+            "n_prior_evaluations": len(prior_records or []),
+            "has_field_cards": bool((evidence or {}).get("field_cards")),
+        }
+        return enriched
 
     # ------------------------------------------------------------------ #
     def _normalise(self, raw: Any, hypothesis: dict, idea: dict, expression: str) -> Optional[dict]:
