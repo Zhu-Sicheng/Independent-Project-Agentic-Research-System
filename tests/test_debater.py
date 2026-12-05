@@ -360,5 +360,96 @@ class TestEvidenceMode(unittest.TestCase):
         self.assertNotIn('"field_cards"', llm.last_user)
 
 
+class TestRichEvidence(unittest.TestCase):
+    def test_rich_level_includes_catalog_ideas_operators_taxonomy(self):
+        import tempfile
+
+        from factorlab.debater import DebaterAgent
+
+        class CapturingLLM(FakeLLM):
+            def __init__(self):
+                super().__init__({"verdict": "concerns", "severity": 0.4})
+                self.last_user = ""
+
+            def complete_json(self, system, user, retries=2):
+                self.last_user = user
+                return super().complete_json(system, user, retries)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cards = root / "field_cards"
+            cards.mkdir()
+            (cards / "close.md").write_text(
+                "# Field card: `close`\n\n## EDA evidence\n\n"
+                "| source_field | dataset_id | semantic_role |\n|---|---|---|\n"
+                "| Adj_Close | ds_a | price |\n\n## Backtest evidence (1)\n\n"
+                "| run_id | expression | decision | is_sharpe |\n|---|---|---|---|\n"
+                "| r1 | -ts_returns(close, 5) | accept | 1.1 |\n",
+                encoding="utf-8",
+            )
+            agent1 = root / "agent1"
+            agent1.mkdir()
+            (agent1 / "field_catalog.csv").write_text(
+                "name,dataset_id,semantic_role,factor_usage,unit,missing_fraction,blocking_reasons\n"
+                "Adj_Close,ds_a,price,candidate_requires_confirmation,-,0.01,point_in_time_not_verified\n",
+                encoding="utf-8",
+            )
+            docs = root / "docs"
+            docs.mkdir()
+            (docs / "ts_operators.md").write_text(
+                "| ts_mean | mean of the last window |\n| ts_zscore | z-score over window |\n",
+                encoding="utf-8",
+            )
+            refs = root / "refs"
+            refs.mkdir()
+            (refs / "anomaly_catalog.md").write_text(
+                "## Momentum\n- continuation\n## Short-term reversal\n- overreaction\n",
+                encoding="utf-8",
+            )
+            llm = CapturingLLM()
+            agent = DebaterAgent(
+                llm,
+                evidence_level="rich",
+                field_cards_dir=cards,
+                agent1_dir=agent1,
+                docs_dir=docs,
+                references_dir=refs,
+            )
+            result = agent.debate(
+                make_hypothesis(make_idea()),
+                make_idea(),
+                "ts_mean(close, 5)",
+                idea_batch={"idea_1": make_idea()},
+            )
+        user = llm.last_user
+        self.assertIn('"data_catalog":', user)
+        self.assertIn('"idea_batch":', user)
+        self.assertIn('"operator_semantics":', user)
+        self.assertIn('"anomaly_taxonomy":', user)
+        self.assertIn("Momentum", user)
+        self.assertEqual(result["evidence"]["level"], "rich")
+        self.assertTrue(result["evidence"]["has_data_catalog"])
+        self.assertTrue(result["evidence"]["has_operator_semantics"])
+
+    def test_field_level_has_no_rich_blocks(self):
+        from factorlab.debater import DebaterAgent
+
+        class CapturingLLM(FakeLLM):
+            def __init__(self):
+                super().__init__({"verdict": "sound", "severity": 0.0})
+                self.last_user = ""
+
+            def complete_json(self, system, user, retries=2):
+                self.last_user = user
+                return super().complete_json(system, user, retries)
+
+        llm = CapturingLLM()
+        DebaterAgent(llm, evidence_level="field").debate(
+            make_hypothesis(make_idea()), make_idea(), "ts_mean(close, 5)"
+        )
+        self.assertNotIn('"data_catalog":', llm.last_user)
+        self.assertNotIn('"anomaly_taxonomy":', llm.last_user)
+
+
 if __name__ == "__main__":
     unittest.main()

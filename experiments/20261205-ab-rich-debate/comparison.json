@@ -1,0 +1,111 @@
+{
+  "rich-debater": {
+    "n_factors": 509,
+    "n_runs": 51,
+    "n_units": 51,
+    "decisions": {
+      "abandon": 312,
+      "optimize": 171,
+      "accept": 26
+    },
+    "accept_share": 0.05108055009823183,
+    "optimize_share": 0.33595284872298625,
+    "debate_verdicts": {
+      "concerns": 411,
+      "reject": 93,
+      "sound": 5
+    },
+    "debate_share": 1.0,
+    "evidence_levels": {
+      "rich": 509
+    },
+    "data_catalog_share": 1.0,
+    "idea_batch_share": 1.0,
+    "global_history_share": 1.0,
+    "evidence_meta_share": 1.0,
+    "field_mention_rate": 0.9803536345776032,
+    "mean_objection_chars": 1100.0785854616895,
+    "is_median": 0.19300693421115872,
+    "is_p90": 0.970137853972223,
+    "is_gt1": 47,
+    "oos_median": 0.05273355565856731,
+    "oos_positive_share": 0.5384615384615384,
+    "holdout_median": -0.05329554806141481,
+    "holdout_positive_share": 0.45956607495069035,
+    "both_positive_n": 160,
+    "both_positive_pairs": 507,
+    "mean_turnover": 46.61804888637479
+  },
+  "informed-debater": {
+    "n_factors": 512,
+    "n_runs": 50,
+    "n_units": 50,
+    "decisions": {
+      "abandon": 326,
+      "optimize": 155,
+      "accept": 31
+    },
+    "accept_share": 0.060546875,
+    "optimize_share": 0.302734375,
+    "debate_verdicts": {
+      "concerns": 407,
+      "reject": 103,
+      "sound": 2
+    },
+    "debate_share": 1.0,
+    "evidence_levels": {
+      "field": 512
+    },
+    "data_catalog_share": 0.0,
+    "idea_batch_share": 0.0,
+    "global_history_share": 0.0,
+    "evidence_meta_share": 1.0,
+    "field_mention_rate": 0.978515625,
+    "mean_objection_chars": 1062.849609375,
+    "is_median": 0.15810026527581533,
+    "is_p90": 1.0253158697521385,
+    "is_gt1": 56,
+    "oos_median": -0.006291623491905861,
+    "oos_positive_share": 0.4921259842519685,
+    "holdout_median": -0.07051513872060242,
+    "holdout_positive_share": 0.4566929133858268,
+    "both_positive_n": 146,
+    "both_positive_pairs": 508,
+    "mean_turnover": 45.716338022426925
+  },
+  "_raw_evaluated": {
+    "rich-debater": 537,
+    "informed-debater": 533
+  },
+  "factor_sets": {
+    "rich_debater": 509,
+    "informed_debater": 512,
+    "overlap": 73,
+    "only_rich": 436,
+    "only_informed": 439,
+    "jaccard": 0.0770042194092827
+  },
+  "shared_factor_decisions": {
+    "rich-debater": {
+      "optimize": 14,
+      "abandon": 54,
+      "accept": 5
+    },
+    "informed-debater": {
+      "abandon": 56,
+      "optimize": 12,
+      "accept": 5
+    }
+  },
+  "paired_units": {
+    "n_paired_units": 50,
+    "mean_expressions_rich": 10.06,
+    "mean_expressions_informed": 10.24,
+    "mean_overlap": 1.1,
+    "units_with_overlap": 24,
+    "mean_best_is_rich": 1.0962155166720633,
+    "mean_best_is_informed": 1.1139476656454372,
+    "rich_better_units": 15,
+    "informed_better_units": 22
+  }
+}

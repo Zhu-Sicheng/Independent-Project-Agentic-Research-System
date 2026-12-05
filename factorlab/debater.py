@@ -19,6 +19,7 @@ can be switched off with ``--no-debate``.
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from pathlib import Path
@@ -144,6 +145,168 @@ def build_debate_evidence(
             },
             "earlier_evaluations_in_this_run": (evidence.get("earlier_evaluations_in_this_run") or [])[-4:],
         }
+    return evidence
+
+
+def _operator_excerpt(operator_doc: str, expression: str, max_lines: int = 8) -> str:
+    tokens = set(re.findall(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(", expression))
+    if not tokens or not operator_doc:
+        return ""
+    lines = []
+    for line in operator_doc.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if any(token in stripped for token in tokens):
+            lines.append(stripped[:180])
+            if len(lines) >= max_lines:
+                break
+    return "\n".join(lines)
+
+
+def _taxonomy_excerpt(taxonomy_doc: str, max_lines: int = 24) -> str:
+    lines = []
+    for line in (taxonomy_doc or "").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("## ") or stripped.startswith("### "):
+            lines.append(stripped.lstrip("# ").strip()[:120])
+            if len(lines) >= max_lines:
+                break
+    return "\n".join(lines)
+
+
+def load_field_catalog(agent1_dir: Optional[Path]) -> dict:
+    """Panel field -> raw data-catalog rows from the Agent-1 run that fed this unit."""
+    if not agent1_dir:
+        return {}
+    path = Path(agent1_dir) / "field_catalog.csv"
+    if not path.exists():
+        return {}
+    try:
+        from factorlab.field_cards import _catalog_to_panel
+    except Exception:  # pragma: no cover
+        return {}
+    catalog: dict = {}
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            for row in csv.DictReader(handle):
+                field = _catalog_to_panel(str(row.get("name") or ""))
+                if field is None:
+                    continue
+                catalog.setdefault(field, []).append(
+                    {
+                        "source_field": row.get("name"),
+                        "dataset_id": row.get("dataset_id"),
+                        "semantic_role": row.get("semantic_role"),
+                        "factor_usage": row.get("factor_usage"),
+                        "unit": row.get("unit"),
+                        "missing_fraction": row.get("missing_fraction"),
+                        "blocking_reasons": str(row.get("blocking_reasons") or "")[:160],
+                    }
+                )
+    except (OSError, csv.Error):
+        return {}
+    return catalog
+
+
+def load_global_history(limit: int = 30) -> list:
+    """Recent evaluated factors across the experiment store (cross-campaign memory)."""
+    try:
+        from factorlab.experiments_store import iter_evaluation_files
+    except Exception:  # pragma: no cover
+        return []
+    try:
+        files = sorted(iter_evaluation_files(), key=lambda path: path.stat().st_mtime, reverse=True)
+    except OSError:
+        return []
+    history: list = []
+    seen = set()
+    for path in files[:25]:
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        for record in payload.get("records") or []:
+            if record.get("status") != "evaluated" or not record.get("expression"):
+                continue
+            expression = str(record.get("expression"))
+            if expression in seen:
+                continue
+            seen.add(expression)
+            metrics = ((record.get("is") or {}).get("metrics")) or {}
+            history.append(
+                {
+                    "expression": expression[:70],
+                    "decision": record.get("decision"),
+                    "is_sharpe": metrics.get("sharpe"),
+                    "family": record.get("_family"),
+                    "debate_verdict": (record.get("debate") or {}).get("verdict"),
+                }
+            )
+            if len(history) >= limit:
+                return history
+    return history
+
+
+def build_rich_evidence(
+    expression: str,
+    field_cards_dir: Optional[Path] = None,
+    prior_records: Optional[list] = None,
+    idea_batch: Optional[dict] = None,
+    catalog: Optional[dict] = None,
+    global_history: Optional[list] = None,
+    operator_doc: str = "",
+    taxonomy_doc: str = "",
+    max_chars: int = 16000,
+) -> dict:
+    """Informed+ evidence: field cards, data catalog, idea batch, global history,
+    operator semantics and the anomaly taxonomy."""
+    evidence = build_debate_evidence(expression, field_cards_dir, prior_records)
+    fields = sorted(_expression_fields(expression))
+    if catalog:
+        rows = []
+        for field in fields:
+            for row in (catalog.get(field) or [])[:2]:
+                rows.append({"field": field, **row})
+        if rows:
+            evidence["data_catalog"] = rows[:4]
+    if idea_batch:
+        ideas = []
+        for idea in list(idea_batch.values())[:8]:
+            ideas.append(
+                {
+                    "title": str(idea.get("title") or "")[:90],
+                    "family": idea.get("family"),
+                    "mechanism": str(idea.get("mechanism") or "")[:140],
+                    "required_fields": idea.get("required_fields"),
+                }
+            )
+        if ideas:
+            evidence["idea_batch"] = ideas
+    if global_history:
+        evidence["global_history"] = global_history[:16]
+    excerpt = _operator_excerpt(operator_doc, expression)
+    if excerpt:
+        evidence["operator_semantics"] = excerpt[:800]
+    taxonomy = _taxonomy_excerpt(taxonomy_doc, max_lines=12)
+    if taxonomy:
+        evidence["anomaly_taxonomy"] = taxonomy
+    # truncate predictably: drop the least specific blocks first
+    while len(json.dumps(evidence, ensure_ascii=False)) > max_chars:
+        if evidence.get("anomaly_taxonomy"):
+            evidence.pop("anomaly_taxonomy")
+        elif evidence.get("operator_semantics"):
+            evidence.pop("operator_semantics")
+        elif evidence.get("idea_batch"):
+            evidence.pop("idea_batch")
+        elif len(evidence.get("global_history") or []) > 8:
+            evidence["global_history"] = evidence["global_history"][:6]
+        elif len(evidence.get("data_catalog") or []) > 2:
+            evidence["data_catalog"] = evidence["data_catalog"][:2]
+        elif evidence.get("field_cards") and len(evidence["field_cards"]) > 1:
+            evidence["field_cards"].popitem()
+        else:
+            break
     return evidence
 
 
@@ -316,11 +479,26 @@ class DebaterAgent:
         enabled: bool = True,
         evidence: bool = False,
         field_cards_dir: Optional[Path] = None,
+        evidence_level: str = "",
+        agent1_dir: Optional[Path] = None,
+        docs_dir: Optional[Path] = None,
+        references_dir: Optional[Path] = None,
     ):
         self.llm = llm
         self.enabled = enabled
-        self.evidence = bool(evidence)
+        level = str(evidence_level or ("field" if evidence else "none")).lower()
+        if level not in ("none", "field", "rich"):
+            level = "none"
+        self.evidence_level = level
+        self.evidence = level != "none"
         self.field_cards_dir = Path(field_cards_dir) if field_cards_dir else None
+        self.agent1_dir = Path(agent1_dir) if agent1_dir else None
+        self.docs_dir = Path(docs_dir) if docs_dir else None
+        self.references_dir = Path(references_dir) if references_dir else None
+        self._catalog_cache = None
+        self._history_cache = None
+        self._operator_cache = None
+        self._taxonomy_cache = None
         self.last_source: Optional[str] = None
 
     @property
@@ -333,13 +511,25 @@ class DebaterAgent:
         idea: dict,
         expression: str,
         prior_records: Optional[list[dict]] = None,
+        idea_batch: Optional[dict] = None,
     ) -> dict:
         if not self.enabled:
             return {"verdict": "unknown", "source": "disabled"}
         evidence = None
-        if self.evidence:
+        if self.evidence_level == "field":
             evidence = build_debate_evidence(
                 expression, self.field_cards_dir, prior_records
+            )
+        elif self.evidence_level == "rich":
+            evidence = build_rich_evidence(
+                expression,
+                field_cards_dir=self.field_cards_dir,
+                prior_records=prior_records,
+                idea_batch=idea_batch,
+                catalog=self._catalog(),
+                global_history=self._global_history(),
+                operator_doc=self._operator_doc(),
+                taxonomy_doc=self._taxonomy(),
             )
         if getattr(self.llm, "available", False):
             try:
@@ -356,14 +546,55 @@ class DebaterAgent:
             _offline_debate(hypothesis, idea, expression), expression, evidence, prior_records
         )
 
+    def _catalog(self) -> dict:
+        if self._catalog_cache is None:
+            self._catalog_cache = load_field_catalog(self.agent1_dir)
+        return self._catalog_cache
+
+    def _global_history(self) -> list:
+        if self._history_cache is None:
+            self._history_cache = load_global_history()
+        return self._history_cache
+
+    def _operator_doc(self) -> str:
+        if self._operator_cache is None:
+            text = ""
+            if self.docs_dir:
+                path = Path(self.docs_dir) / "ts_operators.md"
+                try:
+                    text = path.read_text(encoding="utf-8")
+                except OSError:
+                    text = ""
+            self._operator_cache = text
+        return self._operator_cache
+
+    def _taxonomy(self) -> str:
+        if self._taxonomy_cache is None:
+            text = ""
+            if self.references_dir:
+                path = Path(self.references_dir) / "anomaly_catalog.md"
+                try:
+                    text = path.read_text(encoding="utf-8")
+                except OSError:
+                    text = ""
+            self._taxonomy_cache = text
+        return self._taxonomy_cache
+
     def _with_evidence_meta(self, result: dict, expression: str, evidence, prior_records) -> dict:
         if evidence is None:
             return result
+        evidence = evidence or {}
         enriched = dict(result)
         enriched["evidence"] = {
+            "level": self.evidence_level,
             "fields": sorted(_expression_fields(expression)),
             "n_prior_evaluations": len(prior_records or []),
-            "has_field_cards": bool((evidence or {}).get("field_cards")),
+            "has_field_cards": bool(evidence.get("field_cards")),
+            "has_data_catalog": bool(evidence.get("data_catalog")),
+            "has_idea_batch": bool(evidence.get("idea_batch")),
+            "has_global_history": bool(evidence.get("global_history")),
+            "has_operator_semantics": bool(evidence.get("operator_semantics")),
+            "has_anomaly_taxonomy": bool(evidence.get("anomaly_taxonomy")),
         }
         return enriched
 

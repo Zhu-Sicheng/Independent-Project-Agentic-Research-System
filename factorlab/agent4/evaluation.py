@@ -126,7 +126,8 @@ def evaluate_is_candidates(
             if debater is not None:
                 try:
                     debate = debater.debate(
-                        hypothesis, idea, expression, prior_records=history
+                        hypothesis, idea, expression,
+                        prior_records=history, idea_batch=ideas,
                     )
                 except Exception as exc:  # pragma: no cover - defensive
                     debate = {"verdict": "unknown", "source": "error", "error": str(exc)}
