@@ -9,7 +9,7 @@
       "unit": NaN,
       "missing_fraction": 0.0,
       "blocking_reasons": "point_in_time_not_verified;earliest_availability_unknown;unit_unknown;price_adjustment_convention_unknown;not_approved_in_reviewed_config;full_selected_dataset_not_successfully_profiled",
-      "catalog": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261031-systemv1_50\\runs\\sysv1-h1\\agent1\\20261031T113548Z_3114e902\\field_catalog.csv"
+      "catalog": "experiments\\20261031-systemv1_50\\runs\\sysv1-h1\\agent1\\20261031T113548Z_3114e902\\field_catalog.csv"
     },
     {
       "dataset_id": "ds_bd2eab70d3b9",
@@ -19,7 +19,7 @@
       "unit": NaN,
       "missing_fraction": 0.0,
       "blocking_reasons": "point_in_time_not_verified;earliest_availability_unknown;unit_unknown;price_adjustment_convention_unknown;not_approved_in_reviewed_config",
-      "catalog": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261031-systemv1_50\\runs\\sysv1-h1\\agent1\\20261031T113548Z_3114e902\\field_catalog.csv"
+      "catalog": "experiments\\20261031-systemv1_50\\runs\\sysv1-h1\\agent1\\20261031T113548Z_3114e902\\field_catalog.csv"
     },
     {
       "dataset_id": "ds_bd2eab70d3b9",
@@ -29,7 +29,7 @@
       "unit": NaN,
       "missing_fraction": 0.0,
       "blocking_reasons": "point_in_time_not_verified;earliest_availability_unknown;unit_unknown;price_adjustment_convention_unknown;not_approved_in_reviewed_config",
-      "catalog": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261031-systemv1_50\\runs\\sysv1-h1\\agent1\\20261031T113548Z_3114e902\\field_catalog.csv"
+      "catalog": "experiments\\20261031-systemv1_50\\runs\\sysv1-h1\\agent1\\20261031T113548Z_3114e902\\field_catalog.csv"
     }
   ],
   "backtests": [
