@@ -19,3 +19,4 @@ and archived attempt records in `<experiment>/records/`.
 | 20261127-systemv1-500 | 20261127 | Published results: `systemv1-500` |  |  | 60 |  |  |
 | 20261129-ab-debate | 20261129 | 同 idea 的 Debater A/B 对比（with vs without） |  |  |  | 2 |  |
 | 20261205-ab-informed-debate | 20261205 | Informed Debater A/B：给 debater 更多信息 vs 普通 debater |  |  |  | 2 |  |
+| 20261205-ab-rich-debate | 20261205 | Rich Debater A/B：debater 掌握更多信息 vs 上一版 informed debater |  |  |  | 2 |  |

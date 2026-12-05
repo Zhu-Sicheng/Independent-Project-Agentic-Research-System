@@ -1,6 +1,6 @@
 # Field card: `DlyPrcVol`
 
-_updated 2026-12-05 14:32:00_
+_updated 2026-12-05 21:28:03_
 
 - in current panel vocabulary: **no (raw data-contract field, historical records only)**
 
