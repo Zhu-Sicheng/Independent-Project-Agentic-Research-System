@@ -1,0 +1,107 @@
+{
+  "n_candidates": 3703,
+  "decisions": {
+    "control": {
+      "abandon": 3570,
+      "optimize": 77,
+      "accept": 56
+    },
+    "treatment": {
+      "abandon": 2985,
+      "optimize": 698,
+      "accept": 20
+    }
+  },
+  "accepts": {
+    "control": 56,
+    "treatment": 20
+  },
+  "good_accepts": {
+    "control": 42,
+    "treatment": 16
+  },
+  "accepted_precision": {
+    "control": 0.75,
+    "treatment": 0.8,
+    "difference": 0.050000000000000044,
+    "control_ci95": [
+      0.625,
+      0.8571428571428571
+    ],
+    "treatment_ci95": [
+      0.6,
+      0.95
+    ],
+    "difference_ci95": [
+      -0.17142857142857137,
+      0.25
+    ]
+  },
+  "fisher_exact_one_sided": {
+    "odds_ratio": 1.3333333333333333,
+    "p_value": 0.4528589173969209
+  },
+  "accepted_oos_median": {
+    "control": 0.14840720426911508,
+    "treatment": 0.1877348061249024
+  },
+  "accepted_holdout_median": {
+    "control": 0.5268646891798692,
+    "treatment": 0.5447986232428909
+  },
+  "quality_adjusted_yield_per_1000": {
+    "control": 11.342155009451796,
+    "treatment": 4.320820955981636
+  },
+  "decision_flips": {
+    "abandon->abandon": 2926,
+    "abandon->accept": 11,
+    "abandon->optimize": 633,
+    "accept->abandon": 33,
+    "accept->accept": 1,
+    "accept->optimize": 22,
+    "optimize->abandon": 26,
+    "optimize->accept": 8,
+    "optimize->optimize": 43
+  },
+  "mcnemar_accept": {
+    "control_accept_treatment_not": 55,
+    "treatment_accept_control_not": 19,
+    "p_value_one_sided": 0.9999944544268947
+  },
+  "verdict_decisions": {
+    "control": {
+      "concerns": {
+        "abandon": 2649,
+        "optimize": 68,
+        "accept": 50
+      },
+      "reject": {
+        "abandon": 885,
+        "optimize": 7,
+        "accept": 3
+      },
+      "sound": {
+        "abandon": 36,
+        "accept": 3,
+        "optimize": 2
+      }
+    },
+    "treatment": {
+      "concerns": {
+        "abandon": 2257,
+        "optimize": 495,
+        "accept": 15
+      },
+      "reject": {
+        "abandon": 698,
+        "optimize": 197
+      },
+      "sound": {
+        "abandon": 30,
+        "accept": 5,
+        "optimize": 6
+      }
+    }
+  }
+}
