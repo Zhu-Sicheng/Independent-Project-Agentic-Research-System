@@ -21,3 +21,4 @@ and archived attempt records in `<experiment>/records/`.
 | 20261205-ab-informed-debate | 20261205 | Informed Debater A/B：给 debater 更多信息 vs 普通 debater |  |  |  | 2 |  |
 | 20261205-ab-rich-debate | 20261205 | Rich Debater A/B：debater 掌握更多信息 vs 上一版 informed debater |  |  |  | 2 |  |
 | 20261206-frozen-review-ab | 20261206 | 固定表达式 Reviewer A/B：Debater 是否能提升 accept 池精度 |  |  |  |  |  |
+| 20261213-ab-rich-vs-none | 20261213 | 有 debater（全面信息）vs 无 debater：同 idea 对照实验 |  |  |  | 2 |  |

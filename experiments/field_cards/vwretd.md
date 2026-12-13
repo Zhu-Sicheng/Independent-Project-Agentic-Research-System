@@ -1,6 +1,6 @@
 # Field card: `vwretd`
 
-_updated 2026-12-05 21:28:03_
+_updated 2026-12-13 14:13:45_
 
 - in current panel vocabulary: **no (raw data-contract field, historical records only)**
 

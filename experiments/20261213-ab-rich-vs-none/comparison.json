@@ -81,25 +81,25 @@
   },
   "shared_factor_decisions": {
     "rich-debater": {
-      "optimize": 11,
       "abandon": 48,
-      "accept": 4
+      "accept": 4,
+      "optimize": 11
     },
     "none-debater": {
       "abandon": 51,
-      "optimize": 8,
-      "accept": 4
+      "accept": 4,
+      "optimize": 8
     }
   },
   "paired_units": {
     "n_paired_units": 40,
     "mean_expressions_rich": 9.975,
-    "mean_expressions_informed": 10.25,
+    "mean_expressions_none": 10.25,
     "mean_overlap": 1.075,
     "units_with_overlap": 23,
     "mean_best_is_rich": 1.1189976094179896,
-    "mean_best_is_informed": 1.1970736452932298,
+    "mean_best_is_none": 1.1970736452932298,
     "rich_better_units": 15,
-    "informed_better_units": 18
+    "none_better_units": 18
   }
 }
