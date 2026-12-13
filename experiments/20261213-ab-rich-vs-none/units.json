@@ -1,0 +1,308 @@
+[
+  {
+    "name": "s500-c1-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c1-r001\\agent1\\20261127T142051Z_1da78c8e",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c1-r001\\agent2\\20261127T142109Z_2baefbb8",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500-c1-r002",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c1-r002\\agent1\\20261127T145704Z_1029bd63",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c1-r002\\agent2\\20261127T145718Z_8007342a",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500-c1-r003",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c1-r003\\agent1\\20261127T152028Z_f19c3fc4",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c1-r003\\agent2\\20261127T152041Z_250e95a3",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c1-r004",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c1-r004\\agent1\\20261127T155608Z_d914c925",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c1-r004\\agent2\\20261127T155622Z_cb2a6532",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c1-r005",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c1-r005\\agent1\\20261127T174113Z_859bd053",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c1-r005\\agent2\\20261127T174127Z_cb81ad6c",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c2-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c2-r001\\agent1\\20261127T142051Z_1570c270",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c2-r001\\agent2\\20261127T142109Z_8b51c8c0",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c2-r002",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c2-r002\\agent1\\20261127T145727Z_0f4d9a7f",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c2-r002\\agent2\\20261127T145740Z_74947a09",
+    "n_ideas": 4
+  },
+  {
+    "name": "s500-c2-r003",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c2-r003\\agent1\\20261127T151847Z_bed0251e",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c2-r003\\agent2\\20261127T151900Z_52b0e9ce",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c2-r004",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c2-r004\\agent1\\20261127T155853Z_cd0b2fd2",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c2-r004\\agent2\\20261127T155906Z_41270515",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c2-r005",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c2-r005\\agent1\\20261127T173349Z_d9a6b9b5",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c2-r005\\agent2\\20261127T173404Z_5a90364b",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c3-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c3-r001\\agent1\\20261127T142051Z_364fcfc0",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c3-r001\\agent2\\20261127T142109Z_144fe49b",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500-c3-r002",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c3-r002\\agent1\\20261127T145029Z_3cfacd6d",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c3-r002\\agent2\\20261127T145043Z_84bc0e50",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c3-r004",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c3-r004\\agent1\\20261127T154551Z_68b25a87",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c3-r004\\agent2\\20261127T154605Z_8b3db16f",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c3-r006",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c3-r006\\agent1\\20261127T172310Z_2a2689b7",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c3-r006\\agent2\\20261127T172324Z_1ad149c4",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c3-r007",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c3-r007\\agent1\\20261127T175835Z_9b14f485",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c3-r007\\agent2\\20261127T175848Z_f64fc721",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c4-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c4-r001\\agent1\\20261127T142051Z_a5efb397",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c4-r001\\agent2\\20261127T142109Z_2d578e22",
+    "n_ideas": 4
+  },
+  {
+    "name": "s500-c4-r002",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c4-r002\\agent1\\20261127T144314Z_bde5623a",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c4-r002\\agent2\\20261127T144329Z_b512bc62",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500-c4-r003",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c4-r003\\agent1\\20261127T150341Z_40c99504",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c4-r003\\agent2\\20261127T150355Z_8e43b106",
+    "n_ideas": 4
+  },
+  {
+    "name": "s500-c4-r004",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c4-r004\\agent1\\20261127T152804Z_dded0ee8",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c4-r004\\agent2\\20261127T152817Z_2263dbe9",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c4-r005",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c4-r005\\agent1\\20261127T171731Z_377c68bf",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c4-r005\\agent2\\20261127T171745Z_e97362de",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500-c4-r006",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c4-r006\\agent1\\20261127T173957Z_fc2ddc70",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c4-r006\\agent2\\20261127T174011Z_0525e334",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c5-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c5-r001\\agent1\\20261127T142051Z_751930ef",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c5-r001\\agent2\\20261127T142109Z_41ca5486",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c5-r002",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c5-r002\\agent1\\20261127T150203Z_bb36ee37",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c5-r002\\agent2\\20261127T150216Z_c1cb1d76",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c5-r003",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c5-r003\\agent1\\20261127T153108Z_ab82c57e",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c5-r003\\agent2\\20261127T153121Z_e34905a4",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500-c5-r004",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c5-r004\\agent1\\20261127T155608Z_745a22dd",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c5-r004\\agent2\\20261127T155622Z_3c086824",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c5-r005",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c5-r005\\agent1\\20261127T174122Z_38f3c7cc",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c5-r005\\agent2\\20261127T174137Z_0c124a9c",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c6-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c6-r001\\agent1\\20261127T142051Z_38b2ea0d",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c6-r001\\agent2\\20261127T142109Z_aa9d24c1",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500-c6-r002",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c6-r002\\agent1\\20261127T145135Z_5ac1aba0",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c6-r002\\agent2\\20261127T145235Z_8b83e102",
+    "n_ideas": 4
+  },
+  {
+    "name": "s500-c6-r003",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c6-r003\\agent1\\20261127T150257Z_83492a29",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c6-r003\\agent2\\20261127T150311Z_7c05fa7c",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500-c6-r004",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c6-r004\\agent1\\20261127T153624Z_d2868b91",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c6-r004\\agent2\\20261127T153637Z_4434ceac",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500-c6-r005",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c6-r005\\agent1\\20261127T171254Z_955fb53f",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c6-r005\\agent2\\20261127T171308Z_c6944ae1",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500-c6-r006",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c6-r006\\agent1\\20261127T173953Z_836a2bbf",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c6-r006\\agent2\\20261127T174008Z_bc8df81e",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c7-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c7-r001\\agent1\\20261127T142051Z_d7d20576",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c7-r001\\agent2\\20261127T142109Z_c360a6ed",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c7-r002",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c7-r002\\agent1\\20261127T145654Z_e4d04215",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c7-r002\\agent2\\20261127T145708Z_3d30ff9e",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c7-r003",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c7-r003\\agent1\\20261127T153054Z_b008557a",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c7-r003\\agent2\\20261127T153108Z_6f238a8f",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500-c7-r004",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c7-r004\\agent1\\20261127T170736Z_1664a9ab",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c7-r004\\agent2\\20261127T170921Z_851016c3",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500-c7-r005",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c7-r005\\agent1\\20261127T174255Z_6138f654",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c7-r005\\agent2\\20261127T174309Z_b60fc458",
+    "n_ideas": 4
+  },
+  {
+    "name": "s500-c7-r006",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c7-r006\\agent1\\20261127T175245Z_2c9c1871",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500-c7-r006\\agent2\\20261127T175258Z_af65820f",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500r-c1-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c1-r001\\agent1\\20261128T010432Z_713f15a5",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c1-r001\\agent2\\20261128T010446Z_d9376cd7",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500r-c1-r002",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c1-r002\\agent1\\20261128T025739Z_9dadf21c",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c1-r002\\agent2\\20261128T025754Z_8c9923a2",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500r-c2-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c2-r001\\agent1\\20261128T010433Z_d3eb7e1c",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c2-r001\\agent2\\20261128T010446Z_16abb404",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500r-c2-r002",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c2-r002\\agent1\\20261128T023634Z_175270cf",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c2-r002\\agent2\\20261128T023652Z_a5168407",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500r-c3-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c3-r001\\agent1\\20261128T010433Z_688a677b",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c3-r001\\agent2\\20261128T010446Z_2771e00d",
+    "n_ideas": 4
+  },
+  {
+    "name": "s500r-c3-r002",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c3-r002\\agent1\\20261128T020522Z_119dfe0a",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c3-r002\\agent2\\20261128T020540Z_62f92e37",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500r-c4-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c4-r001\\agent1\\20261128T010432Z_9d81bf8d",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c4-r001\\agent2\\20261128T010446Z_c538833b",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500r-c5-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c5-r001\\agent1\\20261128T010433Z_c02d8af6",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c5-r001\\agent2\\20261128T010446Z_a92e3d81",
+    "n_ideas": 4
+  },
+  {
+    "name": "s500r-c5-r002",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c5-r002\\agent1\\20261128T021835Z_2465b6ce",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c5-r002\\agent2\\20261128T021851Z_74a05a94",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500r-c6-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c6-r001\\agent1\\20261128T010432Z_c5c69d5c",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c6-r001\\agent2\\20261128T010446Z_5fdfce9b",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500r-c6-r002",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c6-r002\\agent1\\20261128T024147Z_0c00e830",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c6-r002\\agent2\\20261128T024202Z_026e7ec3",
+    "n_ideas": 5
+  },
+  {
+    "name": "s500r-c7-r001",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c7-r001\\agent1\\20261128T010433Z_d6ad6207",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c7-r001\\agent2\\20261128T010447Z_3a141cc4",
+    "n_ideas": 6
+  },
+  {
+    "name": "s500r-c7-r002",
+    "agent1": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c7-r002\\agent1\\20261128T023945Z_81291a21",
+    "agent2": "C:\\Users\\zsc\\Desktop\\independent project26-27fall\\experiments\\20261127-systemv1-500\\s500r-c7-r002\\agent2\\20261128T024002Z_36c74f34",
+    "n_ideas": 6
+  }
+]
