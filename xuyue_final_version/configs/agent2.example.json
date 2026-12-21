@@ -1,0 +1,24 @@
+{
+  "agent1_run": "latest",
+  "memory_db": "research_database/research.sqlite3",
+  "operator_file": "ts_operators.md",
+  "output_root": "outputs/agent2",
+  "mode": "offline",
+  "min_ideas": 4,
+  "max_ideas": 20,
+  "max_ideas_per_dataset": 20,
+  "max_ideas_per_family": 4,
+  "max_turns": 80,
+  "max_tool_calls": 256,
+  "memory_limit": 1000,
+  "curated_memory": true,
+  "llm": {
+    "base_url_env": "AGENT2_BASE_URL",
+    "api_key_env": "AGENT2_API_KEY",
+    "model_env": "AGENT2_MODEL",
+    "auth_header": "api-key",
+    "strict_tools": false,
+    "max_retries": 5,
+    "retry_wait_seconds": 15
+  }
+}

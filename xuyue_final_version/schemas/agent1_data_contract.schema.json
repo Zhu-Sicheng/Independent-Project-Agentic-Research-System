@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent 1 data contract v1",
+  "type": "object",
+  "required": ["schema_version", "agent", "run_id", "research_end", "datasets", "cross_dataset_joins_verified", "global_constraints"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "agent": {"const": "agent1"},
+    "run_id": {"type": "string"},
+    "research_end": {"type": "string", "format": "date"},
+    "cross_dataset_joins_verified": {"const": false},
+    "global_constraints": {"type": "array", "items": {"type": "string"}},
+    "datasets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["dataset_id", "kind", "date_column", "entity_column", "scope", "fields"],
+        "properties": {
+          "dataset_id": {"type": "string"},
+          "kind": {"type": "string"},
+          "date_column": {"type": ["string", "null"]},
+          "entity_column": {"type": ["string", "null"]},
+          "scope": {"type": ["object", "null"]},
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "semantic_role", "factor_usage", "blocking_reasons", "point_in_time_verified", "earliest_availability", "unit"],
+              "properties": {
+                "name": {"type": "string"},
+                "semantic_role": {"type": "string"},
+                "factor_usage": {"enum": ["eligible", "candidate_requires_confirmation", "context_only", "requires_transformation", "prohibited"]},
+                "blocking_reasons": {"type": "array", "items": {"type": "string"}},
+                "point_in_time_verified": {"type": "boolean"},
+                "earliest_availability": {"type": ["string", "null"]},
+                "unit": {"type": ["string", "null"]}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent 3 factor-expression batch v1",
+  "type": "object",
+  "required": ["schema_version", "agent", "run_id", "status", "research_end", "source_agent1_run_id", "source_agent2_run_id", "expressions", "idea_dispositions", "unhandled_idea_ids"],
+  "properties": {
+    "schema_version": {"const": "1.0"}, "agent": {"const": "agent3"},
+    "status": {"enum": ["completed", "partial", "failed"]},
+    "expressions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["expression_id", "idea_id", "dataset_id", "expression", "canonical", "fields", "operators", "warmup_rows_before_execution_lag", "execution_lag", "alignment_status", "numerical_validation", "field_blockers", "ready_for_agent4_factor_evaluation", "portfolio_backtest_ready", "replay_script", "prediction_status"],
+        "properties": {
+          "expression_id": {"type": "string"}, "idea_id": {"type": "string"}, "expression": {"type": "string"},
+          "fields": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "execution_lag": {"type": "integer", "minimum": 1},
+          "warmup_rows_before_execution_lag": {"type": "integer", "minimum": 1},
+          "numerical_validation": {"type": "object", "required": ["passed", "finite_count", "coverage", "scope"], "properties": {"passed": {"const": true}, "coverage": {"type": "number", "minimum": 0, "maximum": 1}}},
+          "ready_for_agent4_factor_evaluation": {"type": "boolean"},
+          "portfolio_backtest_ready": {"const": false},
+          "prediction_status": {"const": "unmeasured_not_backtested"}
+        }
+      }
+    },
+    "idea_dispositions": {"type": "array", "items": {"type": "object", "required": ["idea_id", "status", "reason", "missing_requirements"]}}
+  }
+}

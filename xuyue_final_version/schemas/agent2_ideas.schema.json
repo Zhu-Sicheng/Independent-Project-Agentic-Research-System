@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent 2 natural-language hypothesis batch v1",
+  "type": "object",
+  "required": ["schema_version", "agent", "run_id", "status", "research_end", "source_agent1_run_id", "operator_fingerprint", "ideas"],
+  "properties": {
+    "schema_version": {"const": "1.0"}, "agent": {"const": "agent2"},
+    "status": {"enum": ["completed", "partial", "failed"]},
+    "ideas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["idea_id", "dataset_id", "family", "title", "mechanism", "signal_concept", "required_fields", "expected_return_direction", "forecast_horizon_days", "lookback_hint_days", "applicability", "failure_modes", "evidence_ids", "history_record_ids", "novelty_rationale", "status", "field_blockers", "prediction_status"],
+        "properties": {
+          "idea_id": {"type": "string"}, "dataset_id": {"type": "string"}, "family": {"type": "string"},
+          "title": {"type": "string"}, "mechanism": {"type": "string"}, "signal_concept": {"type": "string"},
+          "required_fields": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+          "expected_return_direction": {"enum": ["positive", "negative"]},
+          "forecast_horizon_days": {"type": "integer", "minimum": 1, "maximum": 252},
+          "lookback_hint_days": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 252}},
+          "evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "history_record_ids": {"type": "array", "items": {"type": "string"}},
+          "status": {"enum": ["research_ready", "needs_metadata", "needs_operators"]},
+          "prediction_status": {"const": "untested_hypothesis_not_measured_alpha"}
+        }
+      }
+    }
+  }
+}

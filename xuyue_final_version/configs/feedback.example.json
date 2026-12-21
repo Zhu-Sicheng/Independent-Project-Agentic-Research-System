@@ -1,0 +1,13 @@
+{
+  "evaluation_id": "replace_with_actual_evaluation_id",
+  "expression_id": "replace_with_actual_expression_id",
+  "dataset_id": "replace_with_actual_dataset_id",
+  "family": "short_term_reversal",
+  "evaluation_end": "2020-12-31",
+  "available_at": "2021-01-01T00:00:00Z",
+  "split": "development",
+  "outcome": "inconclusive",
+  "failure_type": "unresolved",
+  "metrics": {},
+  "notes": "仅为接口模板，不是实际评估结果。请替换标识、时间、指标与结论后再导入。"
+}

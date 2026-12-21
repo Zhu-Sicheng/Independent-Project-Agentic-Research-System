@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent 1 EDA results v1",
+  "type": "object",
+  "required": ["schema_version", "run_id", "agent", "mode", "status", "research_end", "computed_findings", "model_interpretations", "analyses", "evidence", "failures"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "agent": {"const": "agent1"},
+    "mode": {"enum": ["offline", "llm"]},
+    "status": {"enum": ["completed", "partial", "failed"]},
+    "research_end": {"type": "string", "format": "date"},
+    "computed_findings": {"type": "array", "items": {"type": "object", "required": ["statement", "evidence_ids", "severity"]}},
+    "model_interpretations": {"type": "array", "items": {"type": "object", "required": ["statement", "evidence_ids", "implication_for_research"]}},
+    "analyses": {"type": "array"},
+    "failures": {"type": "array"},
+    "evidence": {"type": "array", "items": {"type": "object", "required": ["evidence_id", "dataset_id", "analysis_id", "category", "metrics", "scope_note"]}}
+  }
+}

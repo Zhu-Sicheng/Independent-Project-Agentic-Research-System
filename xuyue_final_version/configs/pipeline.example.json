@@ -1,0 +1,19 @@
+{
+  "objective": "探索有经济解释、扣除交易成本后仍有样本内稳定性的量价因子，覆盖趋势、反转、波动和成交活跃度。",
+  "mode": "offline",
+  "max_rounds": 3,
+  "max_symbols": 48,
+  "ideas_per_round": 20,
+  "grid_evals": 16,
+  "panel_mode": "full",
+  "min_names": 20,
+  "max_flat_days": 60,
+  "min_active_pct": 80,
+  "delay": 1,
+  "research_end": "2020-12-31",
+  "holdout_start": "2025-01-01",
+  "cost_bps": 0.0,
+  "allow_research_candidates": true,
+  "api_max_attempts": 6,
+  "api_retry_wait_seconds": 15
+}

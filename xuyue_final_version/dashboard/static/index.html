@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="本机量价因子研究、回测与动态知识库">
+  <title>因子实验室</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>因子实验室</div>
+      <div class="top-actions">
+        <label for="history" class="sr-only">历史运行</label>
+        <select id="history" aria-label="历史运行"><option value="">历史运行</option></select>
+        <span class="workspace"><span class="signal"></span>本机工作区</span>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>量价因子研究</h1>
+        <p>用数据证据提出假设，回测表达式，再根据样本内反馈决定下一轮。</p>
+      </div>
+      <div class="run-status" id="run-status" role="status"><span class="signal"></span><span>等待运行</span></div>
+    </div>
+
+    <section class="panel task-panel" aria-labelledby="task-title">
+      <div class="section-head"><h2 id="task-title">研究任务</h2><span id="gateway-status" class="quiet"></span></div>
+      <form id="task-form">
+        <div class="task-fields">
+          <label class="objective">任务目标
+            <textarea id="objective" name="objective" rows="3" required maxlength="4000" placeholder="希望探索什么机制？哪些限制需要保留？"></textarea>
+          </label>
+          <div class="run-fields">
+            <label>研究模式
+              <select name="mode" id="mode"><option value="offline">离线模板</option><option value="llm">LLM 研究</option></select>
+            </label>
+            <label>最多轮次
+              <input name="max_rounds" id="max-rounds" type="number" min="1" max="8" required>
+            </label>
+            <label>EDA 股票文件上限
+              <input name="max_symbols" id="max-symbols" type="number" min="0" max="5000" required aria-describedby="symbol-help">
+              <span id="symbol-help" class="input-hint">0 表示全部。个股回测始终使用完整历史股票池。</span>
+            </label>
+          </div>
+        </div>
+        <details class="advanced">
+          <summary>模型请求重试</summary>
+          <div class="advanced-fields">
+            <label>API 最大尝试次数
+              <input name="api_max_attempts" id="api-max-attempts" type="number" min="1" step="1" required aria-describedby="api-attempts-help">
+              <span id="api-attempts-help" class="input-hint">含首次请求</span>
+            </label>
+            <label>重试间隔（秒）
+              <input name="api_retry_wait_seconds" id="api-retry-wait-seconds" type="number" min="0" step="any" required>
+            </label>
+          </div>
+        </details>
+        <details class="advanced">
+          <summary>回测与预算设置</summary>
+          <div class="advanced-fields">
+            <label>样本内截止日<input name="research_end" id="research-end" type="date" required></label>
+            <label>保留集开始日<input name="holdout_start" id="holdout-start" type="date"></label>
+            <label>个股回测数据
+              <select name="panel_mode">
+                <option value="full">Factorlab 全量历史成分股</option>
+                <option value="csv">原始 CSV 全量历史成分股</option>
+              </select>
+            </label>
+            <label>个股最低有效证券数<input name="min_names" type="number" min="2" max="5000" required></label>
+            <label>最长连续空仓（交易日）<input name="max_flat_days" type="number" min="0" max="10000" required></label>
+            <label>最低有效交易日占比（%）<input name="min_active_pct" type="number" min="0" max="100" required></label>
+            <label>信号成交时点<select name="delay"><option value="1">当日收盘</option><option value="2">次日收盘</option></select></label>
+            <label>交易成本 (bps)<input name="cost_bps" id="cost-bps" type="number" min="0" max="100" step="0.1" required></label>
+            <label>首轮假设上限<input name="ideas_per_round" id="ideas-per-round" type="number" min="1" max="20" required></label>
+            <label>每个因子网格预算<input name="grid_evals" id="grid-evals" type="number" min="1" max="96" required></label>
+            <label class="checkbox"><input name="allow_research_candidates" id="allow-research" type="checkbox">允许待确认字段参与研究回测</label>
+          </div>
+        </details>
+        <div class="task-actions">
+          <span id="form-message" role="status"></span>
+          <button type="submit" class="primary" id="launch" disabled>开始研究</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel stages-panel" aria-labelledby="stages-title">
+      <div class="section-head">
+        <h2 id="stages-title">Agent 进度</h2>
+        <span id="round-label" class="round-label">等待开始</span>
+      </div>
+      <div id="stages" class="stages"></div>
+    </section>
+
+    <section class="panel ideas-panel" aria-labelledby="ideas-title">
+      <div class="section-head">
+        <div>
+          <h2 id="ideas-title">Agent 2 因子猜想</h2>
+          <p id="idea-count" class="quiet" aria-live="polite">开始研究后，已提交的猜想会在这里更新。</p>
+        </div>
+        <label class="sr-only" for="idea-round">筛选猜想轮次</label>
+        <select id="idea-round" aria-label="筛选猜想轮次" hidden><option value="latest">最新轮次</option></select>
+      </div>
+      <div id="ideas"><p class="empty">暂无因子猜想。</p></div>
+    </section>
+
+    <div class="columns">
+      <section class="panel stream-panel" aria-labelledby="activity-title">
+        <div class="section-head">
+          <div><h2 id="activity-title">运行记录</h2><p id="event-count" class="quiet">模型输出、工具调用与评估决定</p></div>
+          <label class="sr-only" for="agent-filter">筛选 Agent</label>
+          <select id="agent-filter" aria-label="筛选 Agent"><option value="">全部 Agent</option></select>
+        </div>
+        <div id="events" class="scroll-list" role="log" aria-live="off">
+          <p class="empty">开始研究后，这里会实时显示每个 Agent 的输出。</p>
+        </div>
+      </section>
+      <section class="panel stream-panel" aria-labelledby="memory-title">
+        <div class="section-head">
+          <div><h2 id="memory-title">因子知识库</h2><p id="memory-count" class="quiet">正在读取本地知识库</p></div>
+          <label class="sr-only" for="memory-filter">知识库分区</label>
+          <select id="memory-filter" aria-label="知识库分区">
+            <option value="project">项目因子</option>
+            <option value="report">研报因子</option>
+          </select>
+        </div>
+        <div class="knowledge-tools">
+          <details>
+            <summary>Agent 7 导入研报</summary>
+            <form id="report-form" class="knowledge-form">
+              <label>因子研报<input id="report-file" name="report" type="file" accept=".pdf,application/pdf" required>
+                <span class="input-hint">有文字层的 PDF，最大 32 MB</span>
+              </label>
+              <p class="quiet">模型网关将从 PDF 提取公式、研究思路、表现指标及证据页码。</p>
+              <button type="submit" class="secondary" id="report-submit" disabled>解析并导入</button>
+              <p id="report-status" class="quiet" role="status"></p>
+            </form>
+            <ul id="report-results" class="import-results" hidden></ul>
+          </details>
+          <details>
+            <summary>手动添加因子</summary>
+            <form id="knowledge-form" class="knowledge-form">
+              <div class="knowledge-fields">
+                <label>归入分区<select name="origin"><option value="project">项目因子</option><option value="report">研报因子</option></select></label>
+                <label>因子名称<input name="title" maxlength="240" required></label>
+                <label>机制族<input name="family" maxlength="100" placeholder="如 short_term_reversal"></label>
+                <label>来源<input name="reference" maxlength="240"></label>
+              </div>
+              <label>因子说明<textarea name="description" rows="2" maxlength="5000" required></textarea></label>
+              <label>因子表达式<textarea name="expression" rows="2" maxlength="4000"></textarea></label>
+              <label>表现指标
+                <textarea name="metrics" rows="2" placeholder="Sharpe = 0.8&#10;年化收益 = 12.3% | 多空"></textarea>
+                <span class="input-hint">每行一项，可用竖线补充口径</span>
+              </label>
+              <details>
+                <summary>比较口径</summary>
+                <div class="knowledge-fields">
+                  <label>股票池<input name="universe" maxlength="300"></label>
+                  <label>评价划分<input name="evaluation" maxlength="200" placeholder="如样本外、多空"></label>
+                  <label>样本起点<input name="start" type="date"></label>
+                  <label>样本终点<input name="end" type="date"></label>
+                  <label>来源可得日期<input name="published_on" type="date"></label>
+                  <label>持有交易日<input name="holding_days" type="number" min="1"></label>
+                  <label>交易成本（bps）<input name="cost_bps" type="number" min="0" step="any"></label>
+                </div>
+              </details>
+              <button type="submit" class="secondary">添加因子</button>
+              <p id="knowledge-status" class="quiet" role="status"></p>
+            </form>
+          </details>
+        </div>
+        <div id="memory" class="scroll-list"></div>
+        <button type="button" id="older-memory" class="secondary older" hidden>更多因子</button>
+      </section>
+    </div>
+
+    <section class="panel results-panel" aria-labelledby="results-title">
+      <div class="section-head">
+        <div><h2 id="results-title">因子回测榜</h2><p class="quiet" id="result-count" role="status">全部轮次 · 按样本外净 Sharpe 排序</p>
+          <a id="summary-link" hidden download="summary.csv">下载全部实验记录 CSV</a>
+        </div>
+      </div>
+      <div id="factor-ranking" class="factor-ranking" hidden>
+        <table aria-labelledby="results-title">
+          <thead><tr><th scope="col">名次</th><th scope="col">因子</th><th scope="col">轮次</th><th scope="col">净 Sharpe</th></tr></thead>
+          <tbody id="factor-ranking-rows"></tbody>
+        </table>
+      </div>
+      <div id="results"><p class="empty">样本外回测完成后显示排名。</p></div>
+    </section>
+  </main>
+  <footer>因子实验室 <span>·</span> 本地研究工作区</footer>
+</body>
+</html>

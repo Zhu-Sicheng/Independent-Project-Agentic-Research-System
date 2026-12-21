@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "External evaluator feedback import v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["evaluation_id", "expression_id", "dataset_id", "family", "evaluation_end", "available_at", "split", "outcome", "failure_type", "metrics", "notes"],
+  "properties": {
+    "evaluation_id": {"type": "string"}, "expression_id": {"type": "string"}, "dataset_id": {"type": "string"}, "family": {"type": "string"},
+    "evaluation_end": {"type": "string", "format": "date"}, "available_at": {"type": "string", "format": "date-time"},
+    "split": {"enum": ["development", "validation", "final_test"]},
+    "outcome": {"enum": ["positive", "negative", "inconclusive", "implementation_error", "data_error", "redundant"]},
+    "failure_type": {"type": "string"},
+    "metrics": {"type": "object", "additionalProperties": {"type": "number"}},
+    "notes": {"type": "string"}
+  }
+}

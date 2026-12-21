@@ -1,0 +1,7 @@
+numpy>=1.24,<3
+pandas>=1.5,<4
+matplotlib>=3.7,<4
+pypdf>=5.0,<7.0
+pyarrow>=14
+# Optional reader: openpyxl for .xlsx.
+# The LLM client uses Python's standard library; no agent framework is required.
