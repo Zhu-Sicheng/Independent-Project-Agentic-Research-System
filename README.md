@@ -4,6 +4,8 @@ Agentic factor mining on US equity price/volume panels.
 
 **[English](#english) · [中文](#chinese)**
 
+> **Repository layout.** `factorlab/`, `tools/`, `skills/`, `docs/` and `experiments/` contain the evaluation/feedback research layer and its published experiments. The integrated Agent 1–7 system (Agent 6 round manager / adjudicator, Agent 7 report import, dashboard and research database) lives in [`xuyue_final_version/`](xuyue_final_version/README.md).
+
 ---
 
 <a id="english"></a>
@@ -70,7 +72,7 @@ python -m factorlab expr --expression="ts_std_dev(returns,20)" --grid     # full
 
 > In PowerShell an expression starting with `-` needs the `--expression="..."` form,
 > otherwise it is parsed as a flag.
-> Tests: `python -m unittest discover -s tests` (135 cases).
+> Tests: `python -m unittest discover -s tests` (173 cases).
 
 ### 2. Layout
 
@@ -566,12 +568,10 @@ Alongside the CSV, `--rebuild` copies each run's `report.md` to
 rationale, decision, per-year tables) are versioned and visible on GitHub while
 the raw `runs/` directory stays local.
 
-A long batch can be driven by `factorlab.run_batch` (repeated short sessions,
-optionally several workers) and summarised with `factorlab.batch_report`, which
-reads the archived attempts and writes one table — no replay:
+A long batch can be summarised from the archived attempts with
+`factorlab.batch_report`, which writes one table — no replay:
 
 ```powershell
-python -m factorlab.run_batch --worker a --sessions 5 --hypotheses 5 --max-evals 48
 python -m factorlab.batch_report --prefix p100 --out experiments/<YYYYMMDD>-batch100
 ```
 
@@ -839,6 +839,8 @@ horizon, raw-field expressions). It never sees OOS/holdout numbers. Disable with
 
 ## 中文
 
+> **仓库结构。** `factorlab/`、`tools/`、`skills/`、`docs/` 与 `experiments/` 是评估/反馈研究层及已发布实验；集成的 Agent 1–7 系统（含 Agent 6 轮次裁决、Agent 7 研报导入、看板与研究记忆库）在 [`xuyue_final_version/`](xuyue_final_version/README.md)。
+
 从「若干年的量价数据」出发，自动完成：
 
 ```
@@ -897,7 +899,7 @@ python -m factorlab expr --expression="ts_std_dev(returns,20)" --grid     # 走�
 ```
 
 > PowerShell 里以 `-` 开头的表达式要用 `--expression="..."` 的等号写法，否则会被当成参数名。
-> 测试：`python -m unittest discover -s tests`（135 个用例）。
+> 测试：`python -m unittest discover -s tests`（173 个用例）。
 
 ### 2. 目录结构
 
@@ -1333,11 +1335,9 @@ python -m factorlab view --run <run_id> --hypothesis <name> --no-plot
 `--rebuild` 同时把每次 run 的 `report.md` 复制到 `<date-ordered-experiment>/reports/<run_id>.md`，
 于是「假设—理由—决策—分年表」这些文字结论也进 git、在 GitHub 上可见，而原始 `runs/` 仍留在本地。
 
-长批次可以用 `factorlab.run_batch` 驱动（重复多个短 session，可多进程并行），
-再用 `factorlab.batch_report` 从归档的 attempts 直接汇总成一张表（不重跑回测）：
+长批次可以用 `factorlab.batch_report` 从归档的 attempts 直接汇总成一张表（不重跑回测）：
 
 ```powershell
-python -m factorlab.run_batch --worker a --sessions 5 --hypotheses 5 --max-evals 48
 python -m factorlab.batch_report --prefix p100 --out experiments/<YYYYMMDD>-batch100
 ```
 

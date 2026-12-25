@@ -32,7 +32,6 @@
 | `backtests/grid.py`、`split.py` | 搜索窗口、衰减及横截面处理参数，按固定边界汇总分段表现 |
 | `backtests/panel.py`、`expressions.py` | 核对 Agent 1 的数据指纹，按日期与证券对齐，按 PERMNO 对接历史成分，用 Agent 3 的算子执行公式 |
 | `backtests/stability.py`、`view.py` | 检查窗口、衰减、转换、子股票池和 PnL 相关性，绘制分段回测图 |
-| `backtests/agent_adapter.py` | 旧面板的字段映射。当前流程直接使用原始字段，保留 `DlyRet` 和 `DlyRetx` 等变量各自的含义。 |
 | `backtests/archive_runs.py`、`batch_report.py` | 归档运行与图表，按批次导出 CSV 和 Markdown |
 
 - `panel_mode=full` 使用 Factorlab 历史 S&P 500 面板，旧配置 `selected` 自动迁移至全量。CSV 路径按完整文件清单和成分区间构建，SPY 单独回测。EDA 文件和行数上限仅影响研究证据及试算。

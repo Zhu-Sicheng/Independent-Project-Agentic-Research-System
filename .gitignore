@@ -56,3 +56,8 @@ experiments/*/s500r-*/
 experiments/*/logs/
 experiments/*/progress.log
 experiments/*/research_memory.sqlite3
+
+# xuyue_final_version runtime artifacts (data / outputs / local knowledge base)
+xuyue_final_version/outputs/
+xuyue_final_version/processed/
+xuyue_final_version/research_database/*.sqlite3

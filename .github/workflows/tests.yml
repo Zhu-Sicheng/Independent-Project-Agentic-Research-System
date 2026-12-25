@@ -18,7 +18,7 @@ jobs:
       - name: Guard against committed secrets
         run: |
           # .env is forbidden, but the tracked template .env.example is fine
-          if git ls-files | grep -E '^\.env($|\.)' | grep -qvE '^\.env\.example$'; then
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -qvE '(^|/)\.env\.example$'; then
             echo "::error::.env must never be committed"; exit 1
           fi
           if git grep -nE 'sk-[0-9a-f]{32}' -- . ; then
@@ -32,11 +32,15 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.txt -r xuyue_final_version/requirements.txt
       - name: Validate idea skills
         run: python skills/validate.py
       - name: Unit tests
         run: python -m unittest discover -s tests -v
+      - name: Unit tests (Agent 1-7 final system)
+        run: |
+          cd xuyue_final_version
+          python -m unittest discover -s tests -v
       - name: Smoke test the CLI
         run: |
           python -m factorlab expr --expression="-rank(ts_mean(returns, 5))" --start 2021-01-01 --end 2023-12-31
